@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BlockCraft — браузерная 3D-песочница</title>
+<title>BlockCraft — game 3D sandbox trên web</title>
 <style>
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: "Courier New", monospace; color: #fff; user-select: none; -webkit-user-select: none; }
@@ -164,6 +164,7 @@ body.bossOn #amuletHud { top: 84px; }
 #endOverlay .endSub { margin-top: 14px; font-size: 18px; color: #f0d8c0; text-shadow: 2px 2px 0 #000; }
 
 </style>
+<style>html,body{height:100%;overflow:hidden}#game,#hud{position:fixed;inset:0;height:100dvh}</style>
 </head>
 <body>
 <div id="game"></div>
@@ -187,9 +188,9 @@ body.bossOn #amuletHud { top: 84px; }
   <div id="eatBar" class="hidden"><div></div></div>
   <div id="amuletHud" class="hidden"><div id="amuletArrow"></div><div id="amuletText"></div></div>
   <div id="dimLabel" class="hidden"></div>
-  <div id="bossBar" class="hidden"><div id="bossName">Большой Каштан</div><div id="bossHp"><div></div></div><div id="bossParts"></div></div>
+  <div id="bossBar" class="hidden"><div id="bossName">Đại Hạt Dẻ</div><div id="bossHp"><div></div></div><div id="bossParts"></div></div>
 </div>
-<div id="endOverlay" class="hidden"><div class="endTitle">Конец игры?</div><div class="endSub">Большой Каштан повержен. Сифт затихает…</div></div>
+<div id="endOverlay" class="hidden"><div class="endTitle">Hết game?</div><div class="endSub">Đại Hạt Dẻ đã bị hạ. Cõi Sift lặng dần…</div></div>
 <div id="hurtOverlay"></div>
 <div id="waterOverlay"></div>
 <div id="sleepOverlay"></div>
@@ -198,66 +199,66 @@ body.bossOn #amuletHud { top: 84px; }
 <!-- Main menu -->
 <div id="mainMenu" class="screen menuBg">
   <h1 class="logo">BLOCKCRAFT</h1>
-  <div class="subtitle">Браузерная 3D-песочница</div>
+  <div class="subtitle">Game 3D sandbox trên web</div>
   <div class="menuBox">
-    <div class="label">Сохранённые миры</div>
+    <div class="label">Thế giới đã lưu</div>
     <div id="worldList"></div>
-    <button class="mcbtn" id="btnNewWorld">Создать новый мир</button>
-    <button class="mcbtn" id="btnSettingsMain">Настройки</button>
+    <button class="mcbtn" id="btnNewWorld">Tạo thế giới mới</button>
+    <button class="mcbtn" id="btnSettingsMain">Cài đặt</button>
     <div class="help">
-      WASD — ходьба, мышь — обзор, Пробел — прыжок (двойной — полёт в творческом), Shift — присесть, Ctrl / двойной W — бег,
-      ЛКМ — ломать/бить, ПКМ — ставить/использовать/есть, 1–9 и колесо — слоты, E — инвентарь, Q — выбросить предмет,
-      F3 — отладка, F5 — сохранить, Esc — пауза, R — возрождение.
+      WASD — đi lại, chuột — nhìn, Cách — nhảy (hai lần — bay khi sáng tạo), Shift — cúi, Ctrl / W hai lần — chạy,
+      Chuột trái — phá/đánh, chuột phải — đặt/dùng/ăn, 1–9 và con lăn — chọn ô, E — túi đồ, Q — vứt đồ,
+      F3 — gỡ lỗi, F5 — lưu, Esc — tạm dừng, R — hồi sinh.
     </div>
   </div>
 </div>
 
 <div id="createMenu" class="screen menuBg hidden">
-  <h2>Создание мира</h2>
+  <h2>Tạo thế giới</h2>
   <div class="menuBox">
-    <label>Название мира<input id="cwName" type="text" value="Новый мир" maxlength="32"></label>
-    <label>Seed (пусто — случайный)<input id="cwSeed" type="text" maxlength="32" placeholder="например: 12345 или любой текст"></label>
-    <label>Режим игры
-      <select id="cwMode"><option value="survival">Выживание</option><option value="creative">Творческий</option></select>
+    <label>Tên thế giới<input id="cwName" type="text" value="Thế giới mới" maxlength="32"></label>
+    <label>Seed (bỏ trống — ngẫu nhiên)<input id="cwSeed" type="text" maxlength="32" placeholder="ví dụ: 12345 hoặc chữ bất kỳ"></label>
+    <label>Chế độ chơi
+      <select id="cwMode"><option value="survival">Sinh tồn</option><option value="creative">Sáng tạo</option></select>
     </label>
-    <label class="check"><input id="cwKeepInv" type="checkbox"> Сохранять инвентарь после смерти</label>
-    <label class="check"><input id="cwGrief" type="checkbox" checked> Криперы разрушают блоки</label>
-    <button class="mcbtn" id="btnCreate">Создать мир</button>
-    <button class="mcbtn" id="btnCreateBack">Назад</button>
+    <label class="check"><input id="cwKeepInv" type="checkbox"> Giữ đồ sau khi chết</label>
+    <label class="check"><input id="cwGrief" type="checkbox" checked> Creeper phá được khối</label>
+    <button class="mcbtn" id="btnCreate">Tạo thế giới</button>
+    <button class="mcbtn" id="btnCreateBack">Quay lại</button>
   </div>
 </div>
 
 <div id="pauseMenu" class="screen dim hidden">
-  <h2>Игра приостановлена</h2>
+  <h2>Đã tạm dừng</h2>
   <div class="menuBox">
-    <button class="mcbtn" id="btnResume">Вернуться к игре</button>
-    <button class="mcbtn" id="btnMode">Режим: Выживание</button>
-    <button class="mcbtn" id="btnKeepInv">Сохранение инвентаря: выкл</button>
-    <button class="mcbtn" id="btnGrief">Разрушения от криперов: вкл</button>
-    <button class="mcbtn" id="btnSettingsPause">Настройки</button>
-    <button class="mcbtn" id="btnSave">Сохранить мир</button>
-    <button class="mcbtn" id="btnQuit">Сохранить и выйти в меню</button>
+    <button class="mcbtn" id="btnResume">Chơi tiếp</button>
+    <button class="mcbtn" id="btnMode">Chế độ: Sinh tồn</button>
+    <button class="mcbtn" id="btnKeepInv">Giữ đồ: tắt</button>
+    <button class="mcbtn" id="btnGrief">Creeper phá khối: bật</button>
+    <button class="mcbtn" id="btnSettingsPause">Cài đặt</button>
+    <button class="mcbtn" id="btnSave">Lưu thế giới</button>
+    <button class="mcbtn" id="btnQuit">Lưu và ra sảnh</button>
   </div>
 </div>
 
 <div id="settingsMenu" class="screen dim hidden">
-  <h2>Настройки</h2>
+  <h2>Cài đặt</h2>
   <div class="menuBox">
-    <label>Чувствительность мыши: <span id="sSensV"></span><input id="sSens" type="range" min="10" max="300" step="5"></label>
-    <label>Дальность прорисовки (чанков): <span id="sDistV"></span><input id="sDist" type="range" min="2" max="12" step="1"></label>
-    <label>Поле зрения (FOV): <span id="sFovV"></span><input id="sFov" type="range" min="50" max="110" step="1"></label>
-    <label class="check"><input id="sFps" type="checkbox"> Показывать FPS</label>
-    <label class="check"><input id="sInvert" type="checkbox"> Инвертировать мышь по Y</label>
-    <button class="mcbtn" id="btnSettingsDone">Готово</button>
+    <label>Độ nhạy chuột: <span id="sSensV"></span><input id="sSens" type="range" min="10" max="300" step="5"></label>
+    <label>Tầm nhìn (chunk): <span id="sDistV"></span><input id="sDist" type="range" min="2" max="12" step="1"></label>
+    <label>Góc nhìn (FOV): <span id="sFovV"></span><input id="sFov" type="range" min="50" max="110" step="1"></label>
+    <label class="check"><input id="sFps" type="checkbox"> Hiện FPS</label>
+    <label class="check"><input id="sInvert" type="checkbox"> Đảo chuột theo Y</label>
+    <button class="mcbtn" id="btnSettingsDone">Xong</button>
   </div>
 </div>
 
 <div id="deathScreen" class="screen deathBg hidden">
-  <h1 class="deathTitle">Вы умерли!</h1>
+  <h1 class="deathTitle">Bạn đã chết!</h1>
   <div id="deathScore"></div>
   <div class="menuBox">
-    <button class="mcbtn" id="btnRespawn">Возродиться (R)</button>
-    <button class="mcbtn" id="btnDeathMenu">Главное меню</button>
+    <button class="mcbtn" id="btnRespawn">Hồi sinh (R)</button>
+    <button class="mcbtn" id="btnDeathMenu">Sảnh chính</button>
   </div>
 </div>
 
@@ -266,7 +267,7 @@ body.bossOn #amuletHud { top: 84px; }
 </div>
 <div id="cursorStack"></div>
 <div id="tooltip" class="hidden"></div>
-<div id="loading" class="hidden">Генерация мира…</div>
+<div id="loading" class="hidden">Đang tạo thế giới…</div>
 
 <script>
 /**
@@ -377,87 +378,87 @@ const TIER = { WOOD: 0, STONE: 1, IRON: 2, DIAMOND: 3 };
 const BLOCKS = [];
 function defBlock(id, o) {
   BLOCKS[id] = Object.assign({
-    id, name: 'Блок', tex: null, shape: 'cube', solid: true, opaque: true, cutout: false, transparent: false,
+    id, name: 'Khối', tex: null, shape: 'cube', solid: true, opaque: true, cutout: false, transparent: false,
     hardness: 1, tool: null, harvest: -1, drops: null, light: 0, replaceable: false, gravity: false,
     needsSupport: false, height: 1, xp: null, interact: null, fuel: 0,
   }, o);
 }
-defBlock(B.AIR, { name: 'Воздух', solid: false, opaque: false, hardness: 0, replaceable: true, shape: 'none' });
-defBlock(B.GRASS, { name: 'Блок травы', tex: { top: 'grass_top', bottom: 'dirt', side: 'grass_side' }, hardness: 0.6, tool: 'shovel', drops: () => [[B.DIRT, 1]] });
-defBlock(B.DIRT, { name: 'Земля', tex: 'dirt', hardness: 0.5, tool: 'shovel' });
-defBlock(B.STONE, { name: 'Камень', tex: 'stone', hardness: 1.5, tool: 'pickaxe', harvest: 0, drops: () => [[B.COBBLE, 1]] });
-defBlock(B.COBBLE, { name: 'Булыжник', tex: 'cobble', hardness: 2, tool: 'pickaxe', harvest: 0 });
-defBlock(B.SAND, { name: 'Песок', tex: 'sand', hardness: 0.5, tool: 'shovel', gravity: true });
-defBlock(B.LOG, { name: 'Бревно дуба', tex: { top: 'log_top', bottom: 'log_top', side: 'log_side' }, hardness: 2, tool: 'axe', fuel: 15 });
-defBlock(B.LEAVES, { name: 'Листва дуба', tex: 'leaves', opaque: false, cutout: true, hardness: 0.2, tool: 'hoe',
+defBlock(B.AIR, { name: 'Không khí', solid: false, opaque: false, hardness: 0, replaceable: true, shape: 'none' });
+defBlock(B.GRASS, { name: 'Khối cỏ', tex: { top: 'grass_top', bottom: 'dirt', side: 'grass_side' }, hardness: 0.6, tool: 'shovel', drops: () => [[B.DIRT, 1]] });
+defBlock(B.DIRT, { name: 'Đất', tex: 'dirt', hardness: 0.5, tool: 'shovel' });
+defBlock(B.STONE, { name: 'Đá', tex: 'stone', hardness: 1.5, tool: 'pickaxe', harvest: 0, drops: () => [[B.COBBLE, 1]] });
+defBlock(B.COBBLE, { name: 'Đá cuội', tex: 'cobble', hardness: 2, tool: 'pickaxe', harvest: 0 });
+defBlock(B.SAND, { name: 'Cát', tex: 'sand', hardness: 0.5, tool: 'shovel', gravity: true });
+defBlock(B.LOG, { name: 'Gỗ sồi', tex: { top: 'log_top', bottom: 'log_top', side: 'log_side' }, hardness: 2, tool: 'axe', fuel: 15 });
+defBlock(B.LEAVES, { name: 'Lá sồi', tex: 'leaves', opaque: false, cutout: true, hardness: 0.2, tool: 'hoe',
   drops: (tool) => { const d = []; if (Math.random() < 0.05) d.push([B.SAPLING, 1]); if (Math.random() < 0.02) d.push([ITEM.APPLE, 1]); return d; } });
-defBlock(B.WATER, { name: 'Вода', tex: 'water', shape: 'liquid', solid: false, opaque: false, transparent: true, hardness: -1, replaceable: true, drops: () => [] });
-defBlock(B.PLANKS, { name: 'Доски', tex: 'planks', hardness: 2, tool: 'axe', fuel: 15 });
-defBlock(B.BEDROCK, { name: 'Бедрок', tex: 'bedrock', hardness: -1 });
-defBlock(B.COAL_ORE, { name: 'Угольная руда', tex: 'coal_ore', hardness: 3, tool: 'pickaxe', harvest: 0, drops: () => [[ITEM.COAL, 1]], xp: [0, 2] });
-defBlock(B.IRON_ORE, { name: 'Железная руда', tex: 'iron_ore', hardness: 3, tool: 'pickaxe', harvest: 1 });
-defBlock(B.GOLD_ORE, { name: 'Золотая руда', tex: 'gold_ore', hardness: 3, tool: 'pickaxe', harvest: 2 });
-defBlock(B.DIAMOND_ORE, { name: 'Алмазная руда', tex: 'diamond_ore', hardness: 3, tool: 'pickaxe', harvest: 2, drops: () => [[ITEM.DIAMOND, 1]], xp: [3, 7] });
-defBlock(B.GLASS, { name: 'Стекло', tex: 'glass', opaque: false, cutout: true, hardness: 0.3, drops: () => [] });
-defBlock(B.CRAFTING_TABLE, { name: 'Верстак', tex: { top: 'table_top', bottom: 'planks', side: 'table_side', front: 'table_front' }, hardness: 2.5, tool: 'axe', interact: 'crafting', fuel: 15 });
-defBlock(B.FURNACE, { name: 'Печь', tex: { top: 'furnace_top', bottom: 'furnace_top', side: 'furnace_side', front: 'furnace_front' }, hardness: 3.5, tool: 'pickaxe', harvest: 0, interact: 'furnace' });
-defBlock(B.TORCH, { name: 'Факел', tex: 'torch', shape: 'torch', solid: false, opaque: false, cutout: true, hardness: 0, light: 14, needsSupport: true });
-defBlock(B.FARMLAND, { name: 'Пашня', tex: { top: 'farmland', bottom: 'dirt', side: 'dirt' }, shape: 'slab', height: 15 / 16, opaque: false, hardness: 0.6, tool: 'shovel', drops: () => [[B.DIRT, 1]] });
+defBlock(B.WATER, { name: 'Nước', tex: 'water', shape: 'liquid', solid: false, opaque: false, transparent: true, hardness: -1, replaceable: true, drops: () => [] });
+defBlock(B.PLANKS, { name: 'Ván gỗ', tex: 'planks', hardness: 2, tool: 'axe', fuel: 15 });
+defBlock(B.BEDROCK, { name: 'Đá nền', tex: 'bedrock', hardness: -1 });
+defBlock(B.COAL_ORE, { name: 'Quặng than', tex: 'coal_ore', hardness: 3, tool: 'pickaxe', harvest: 0, drops: () => [[ITEM.COAL, 1]], xp: [0, 2] });
+defBlock(B.IRON_ORE, { name: 'Quặng sắt', tex: 'iron_ore', hardness: 3, tool: 'pickaxe', harvest: 1 });
+defBlock(B.GOLD_ORE, { name: 'Quặng vàng', tex: 'gold_ore', hardness: 3, tool: 'pickaxe', harvest: 2 });
+defBlock(B.DIAMOND_ORE, { name: 'Quặng kim cương', tex: 'diamond_ore', hardness: 3, tool: 'pickaxe', harvest: 2, drops: () => [[ITEM.DIAMOND, 1]], xp: [3, 7] });
+defBlock(B.GLASS, { name: 'Kính', tex: 'glass', opaque: false, cutout: true, hardness: 0.3, drops: () => [] });
+defBlock(B.CRAFTING_TABLE, { name: 'Bàn chế tạo', tex: { top: 'table_top', bottom: 'planks', side: 'table_side', front: 'table_front' }, hardness: 2.5, tool: 'axe', interact: 'crafting', fuel: 15 });
+defBlock(B.FURNACE, { name: 'Lò nung', tex: { top: 'furnace_top', bottom: 'furnace_top', side: 'furnace_side', front: 'furnace_front' }, hardness: 3.5, tool: 'pickaxe', harvest: 0, interact: 'furnace' });
+defBlock(B.TORCH, { name: 'Đuốc', tex: 'torch', shape: 'torch', solid: false, opaque: false, cutout: true, hardness: 0, light: 14, needsSupport: true });
+defBlock(B.FARMLAND, { name: 'Đất cày', tex: { top: 'farmland', bottom: 'dirt', side: 'dirt' }, shape: 'slab', height: 15 / 16, opaque: false, hardness: 0.6, tool: 'shovel', drops: () => [[B.DIRT, 1]] });
 const wheatDrop = (stage) => () => stage === 3 ? [[ITEM.WHEAT, 1], [ITEM.SEEDS, 1 + ((Math.random() * 3) | 0)]] : [[ITEM.SEEDS, 1]];
-for (let s = 0; s < 4; s++) defBlock(B.WHEAT0 + s, { name: 'Пшеница', tex: 'wheat' + s, shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0, needsSupport: true, drops: wheatDrop(s), crop: true, stage: s });
-defBlock(B.SAPLING, { name: 'Саженец дуба', tex: 'sapling', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0, needsSupport: true, fuel: 5 });
-defBlock(B.BED, { name: 'Кровать', tex: { top: 'bed_top', bottom: 'planks', side: 'bed_side' }, shape: 'slab', height: 9 / 16, opaque: false, hardness: 0.2, interact: 'bed', drops: () => [[ITEM.BED, 1]] });
-defBlock(B.WOOL, { name: 'Белая шерсть', tex: 'wool', hardness: 0.8, fuel: 5 });
-defBlock(B.GRAVEL, { name: 'Гравий', tex: 'gravel', hardness: 0.6, tool: 'shovel', gravity: true, drops: () => Math.random() < 0.12 ? [[ITEM.FLINT, 1]] : [[B.GRAVEL, 1]] });
-defBlock(B.STONE_BRICKS, { name: 'Каменные кирпичи', tex: 'stone_bricks', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
-defBlock(B.BRICKS, { name: 'Кирпичи', tex: 'bricks', hardness: 2, tool: 'pickaxe', harvest: 0 });
-defBlock(B.IRON_BLOCK, { name: 'Железный блок', tex: 'iron_block', hardness: 5, tool: 'pickaxe', harvest: 1 });
-defBlock(B.OBSIDIAN, { name: 'Обсидиан', tex: 'obsidian', hardness: 50, tool: 'pickaxe', harvest: 3 });
-defBlock(B.ANVIL, { name: 'Наковальня', tex: { top: 'anvil_top', bottom: 'anvil_side', side: 'anvil_side' }, hardness: 5, tool: 'pickaxe', harvest: 0, interact: 'anvil' });
-defBlock(B.ENCHANTING_TABLE, { name: 'Стол зачарований', tex: { top: 'ench_top', bottom: 'obsidian', side: 'ench_side' }, shape: 'slab', height: 12 / 16, opaque: false, hardness: 5, tool: 'pickaxe', harvest: 0, interact: 'enchant', light: 7 });
-defBlock(B.TALL_GRASS, { name: 'Высокая трава', tex: 'tall_grass', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0, replaceable: true, needsSupport: true,
+for (let s = 0; s < 4; s++) defBlock(B.WHEAT0 + s, { name: 'Lúa mì', tex: 'wheat' + s, shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0, needsSupport: true, drops: wheatDrop(s), crop: true, stage: s });
+defBlock(B.SAPLING, { name: 'Cây sồi non', tex: 'sapling', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0, needsSupport: true, fuel: 5 });
+defBlock(B.BED, { name: 'Giường', tex: { top: 'bed_top', bottom: 'planks', side: 'bed_side' }, shape: 'slab', height: 9 / 16, opaque: false, hardness: 0.2, interact: 'bed', drops: () => [[ITEM.BED, 1]] });
+defBlock(B.WOOL, { name: 'Len trắng', tex: 'wool', hardness: 0.8, fuel: 5 });
+defBlock(B.GRAVEL, { name: 'Sỏi', tex: 'gravel', hardness: 0.6, tool: 'shovel', gravity: true, drops: () => Math.random() < 0.12 ? [[ITEM.FLINT, 1]] : [[B.GRAVEL, 1]] });
+defBlock(B.STONE_BRICKS, { name: 'Gạch đá', tex: 'stone_bricks', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
+defBlock(B.BRICKS, { name: 'Gạch', tex: 'bricks', hardness: 2, tool: 'pickaxe', harvest: 0 });
+defBlock(B.IRON_BLOCK, { name: 'Khối sắt', tex: 'iron_block', hardness: 5, tool: 'pickaxe', harvest: 1 });
+defBlock(B.OBSIDIAN, { name: 'Hắc diện thạch', tex: 'obsidian', hardness: 50, tool: 'pickaxe', harvest: 3 });
+defBlock(B.ANVIL, { name: 'Cái đe', tex: { top: 'anvil_top', bottom: 'anvil_side', side: 'anvil_side' }, hardness: 5, tool: 'pickaxe', harvest: 0, interact: 'anvil' });
+defBlock(B.ENCHANTING_TABLE, { name: 'Bàn phù phép', tex: { top: 'ench_top', bottom: 'obsidian', side: 'ench_side' }, shape: 'slab', height: 12 / 16, opaque: false, hardness: 5, tool: 'pickaxe', harvest: 0, interact: 'enchant', light: 7 });
+defBlock(B.TALL_GRASS, { name: 'Cỏ cao', tex: 'tall_grass', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0, replaceable: true, needsSupport: true,
   drops: () => Math.random() < 0.125 ? [[ITEM.SEEDS, 1]] : [] });
-defBlock(B.SUGAR_CANE, { name: 'Сахарный тростник', tex: 'sugar_cane', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0, needsSupport: true, drops: () => [[ITEM.SUGAR_CANE, 1]] });
-defBlock(B.SNOW, { name: 'Снежный блок', tex: 'snow', hardness: 0.2, tool: 'shovel' });
+defBlock(B.SUGAR_CANE, { name: 'Mía', tex: 'sugar_cane', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0, needsSupport: true, drops: () => [[ITEM.SUGAR_CANE, 1]] });
+defBlock(B.SNOW, { name: 'Khối tuyết', tex: 'snow', hardness: 0.2, tool: 'shovel' });
 
 // --- chests, snow biome, ocean, mines ---
-defBlock(B.CHEST, { name: 'Сундук', tex: { top: 'chest_top', bottom: 'chest_top', side: 'chest_side', front: 'chest_front' }, shape: 'slab', height: 14 / 16, opaque: false, hardness: 2.5, tool: 'axe', interact: 'chest', fuel: 15 });
-defBlock(B.SNOW_GRASS, { name: 'Заснеженная трава', tex: { top: 'snow', bottom: 'dirt', side: 'snow_grass_side' }, hardness: 0.6, tool: 'shovel', drops: () => [[B.DIRT, 1]] });
-defBlock(B.ICE, { name: 'Лёд', tex: 'ice', hardness: 0.5, tool: 'pickaxe', drops: () => [], slippery: true });
-defBlock(B.SPRUCE_LOG, { name: 'Еловое бревно', tex: { top: 'spruce_log_top', bottom: 'spruce_log_top', side: 'spruce_log_side' }, hardness: 2, tool: 'axe', fuel: 15 });
-defBlock(B.SPRUCE_LEAVES, { name: 'Еловая хвоя', tex: 'spruce_leaves', opaque: false, cutout: true, hardness: 0.2, tool: 'hoe', drops: () => Math.random() < 0.05 ? [[B.SAPLING, 1]] : [] });
-defBlock(B.PRISMARINE, { name: 'Призмарин', tex: 'prismarine', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
-defBlock(B.PRISMARINE_BRICKS, { name: 'Призмариновые кирпичи', tex: 'prismarine_bricks', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
-defBlock(B.DARK_PRISMARINE, { name: 'Тёмный призмарин', tex: 'dark_prismarine', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
-defBlock(B.SEA_LANTERN, { name: 'Морской фонарь', tex: 'sea_lantern', hardness: 0.3, light: 15 });
-defBlock(B.CORAL_PINK, { name: 'Розовый коралл', tex: 'coral_pink', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
-defBlock(B.CORAL_BLUE, { name: 'Синий коралл', tex: 'coral_blue', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
-defBlock(B.CORAL_YELLOW, { name: 'Жёлтый коралл', tex: 'coral_yellow', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
-defBlock(B.COBWEB, { name: 'Паутина', tex: 'cobweb', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 4, tool: 'sword', drops: () => [[ITEM.STRING, 1]] });
+defBlock(B.CHEST, { name: 'Rương', tex: { top: 'chest_top', bottom: 'chest_top', side: 'chest_side', front: 'chest_front' }, shape: 'slab', height: 14 / 16, opaque: false, hardness: 2.5, tool: 'axe', interact: 'chest', fuel: 15 });
+defBlock(B.SNOW_GRASS, { name: 'Cỏ phủ tuyết', tex: { top: 'snow', bottom: 'dirt', side: 'snow_grass_side' }, hardness: 0.6, tool: 'shovel', drops: () => [[B.DIRT, 1]] });
+defBlock(B.ICE, { name: 'Băng', tex: 'ice', hardness: 0.5, tool: 'pickaxe', drops: () => [], slippery: true });
+defBlock(B.SPRUCE_LOG, { name: 'Gỗ vân sam', tex: { top: 'spruce_log_top', bottom: 'spruce_log_top', side: 'spruce_log_side' }, hardness: 2, tool: 'axe', fuel: 15 });
+defBlock(B.SPRUCE_LEAVES, { name: 'Lá vân sam', tex: 'spruce_leaves', opaque: false, cutout: true, hardness: 0.2, tool: 'hoe', drops: () => Math.random() < 0.05 ? [[B.SAPLING, 1]] : [] });
+defBlock(B.PRISMARINE, { name: 'Lăng trụ biển', tex: 'prismarine', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
+defBlock(B.PRISMARINE_BRICKS, { name: 'Gạch lăng trụ biển', tex: 'prismarine_bricks', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
+defBlock(B.DARK_PRISMARINE, { name: 'Lăng trụ biển sẫm', tex: 'dark_prismarine', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
+defBlock(B.SEA_LANTERN, { name: 'Đèn biển', tex: 'sea_lantern', hardness: 0.3, light: 15 });
+defBlock(B.CORAL_PINK, { name: 'San hô hồng', tex: 'coral_pink', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
+defBlock(B.CORAL_BLUE, { name: 'San hô xanh', tex: 'coral_blue', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
+defBlock(B.CORAL_YELLOW, { name: 'San hô vàng', tex: 'coral_yellow', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
+defBlock(B.COBWEB, { name: 'Mạng nhện', tex: 'cobweb', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 4, tool: 'sword', drops: () => [[ITEM.STRING, 1]] });
 // --- The Sift ---
-defBlock(B.SIFT_FRAME, { name: 'Каркас портала Сифта', tex: 'sift_frame', hardness: -1, light: 4 });
-defBlock(B.SIFT_PORTAL, { name: 'Портал Сифта', tex: 'sift_portal', solid: false, opaque: false, transparent: true, translucent: true, hardness: -1, light: 11, drops: () => [] });
-defBlock(B.SIFT_GRASS, { name: 'Сифтовый дёрн', tex: { top: 'sift_grass_top', bottom: 'sift_soil', side: 'sift_grass_side' }, hardness: 0.6, tool: 'shovel', drops: () => [[B.SIFT_SOIL, 1]] });
-defBlock(B.SIFT_SOIL, { name: 'Розовая почва', tex: 'sift_soil', hardness: 0.5, tool: 'shovel' });
-defBlock(B.SIFT_STONE, { name: 'Сифтовый камень', tex: 'sift_stone', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
-defBlock(B.SIFT_STONE_LIGHT, { name: 'Светлый сифтовый камень', tex: 'sift_stone_light', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
-defBlock(B.CRYSTAL_LOG, { name: 'Кристальное бревно', tex: { top: 'crystal_log_top', bottom: 'crystal_log_top', side: 'crystal_log_side' }, hardness: 2, tool: 'axe', fuel: 15 });
-defBlock(B.CRYSTAL_LEAVES, { name: 'Кристальная листва', tex: 'crystal_leaves', opaque: false, cutout: true, hardness: 0.2, tool: 'hoe', light: 3,
+defBlock(B.SIFT_FRAME, { name: 'Khung cổng Sift', tex: 'sift_frame', hardness: -1, light: 4 });
+defBlock(B.SIFT_PORTAL, { name: 'Cổng Sift', tex: 'sift_portal', solid: false, opaque: false, transparent: true, translucent: true, hardness: -1, light: 11, drops: () => [] });
+defBlock(B.SIFT_GRASS, { name: 'Cỏ Sift', tex: { top: 'sift_grass_top', bottom: 'sift_soil', side: 'sift_grass_side' }, hardness: 0.6, tool: 'shovel', drops: () => [[B.SIFT_SOIL, 1]] });
+defBlock(B.SIFT_SOIL, { name: 'Đất hồng', tex: 'sift_soil', hardness: 0.5, tool: 'shovel' });
+defBlock(B.SIFT_STONE, { name: 'Đá Sift', tex: 'sift_stone', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
+defBlock(B.SIFT_STONE_LIGHT, { name: 'Đá Sift sáng', tex: 'sift_stone_light', hardness: 1.5, tool: 'pickaxe', harvest: 0 });
+defBlock(B.CRYSTAL_LOG, { name: 'Gỗ pha lê', tex: { top: 'crystal_log_top', bottom: 'crystal_log_top', side: 'crystal_log_side' }, hardness: 2, tool: 'axe', fuel: 15 });
+defBlock(B.CRYSTAL_LEAVES, { name: 'Lá pha lê', tex: 'crystal_leaves', opaque: false, cutout: true, hardness: 0.2, tool: 'hoe', light: 3,
   drops: () => Math.random() < 0.06 ? [[ITEM.GLOWBERRY, 1]] : [] });
-defBlock(B.GLOW_CRYSTAL, { name: 'Светящийся кристалл', tex: 'glow_crystal', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0.3, light: 12, needsSupport: true,
+defBlock(B.GLOW_CRYSTAL, { name: 'Pha lê phát sáng', tex: 'glow_crystal', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0.3, light: 12, needsSupport: true,
   drops: () => [[ITEM.SIFT_SHARD, 1 + ((Math.random() * 2) | 0)]] });
-defBlock(B.GLOW_SHRUB, { name: 'Светоягодный куст', tex: 'glow_shrub', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0, light: 6, needsSupport: true, replaceable: true,
+defBlock(B.GLOW_SHRUB, { name: 'Bụi quả sáng', tex: 'glow_shrub', shape: 'cross', solid: false, opaque: false, cutout: true, hardness: 0, light: 6, needsSupport: true, replaceable: true,
   drops: () => [[ITEM.GLOWBERRY, 1 + ((Math.random() * 2) | 0)]] });
-defBlock(B.SIFT_PLANKS, { name: 'Кристальные доски', tex: 'sift_planks', hardness: 2, tool: 'axe', fuel: 15 });
-defBlock(B.SIFT_LAMP, { name: 'Сифтовая лампа', tex: 'sift_lamp', hardness: 0.3, light: 15 });
+defBlock(B.SIFT_PLANKS, { name: 'Ván pha lê', tex: 'sift_planks', hardness: 2, tool: 'axe', fuel: 15 });
+defBlock(B.SIFT_LAMP, { name: 'Đèn Sift', tex: 'sift_lamp', hardness: 0.3, light: 15 });
 
 // --- survival additions ---
 // ladders: 4 orientations; `wall` = FACES index of the side the ladder is attached to
-['', '_S', '_W', '_E'].forEach((suf, i) => defBlock(B.LADDER + i, { name: 'Лестница', tex: 'ladder', shape: 'ladder', solid: false, opaque: false, cutout: true,
+['', '_S', '_W', '_E'].forEach((suf, i) => defBlock(B.LADDER + i, { name: 'Cái thang', tex: 'ladder', shape: 'ladder', solid: false, opaque: false, cutout: true,
   hardness: 0.4, tool: 'axe', needsSupport: true, climbable: true, wall: [3, 2, 1, 0][i], drops: () => [[B.LADDER, 1]], fuel: 5 }));
-defBlock(B.PUMPKIN, { name: 'Тыква', tex: { top: 'pumpkin_top', bottom: 'pumpkin_top', side: 'pumpkin_side', front: 'pumpkin_face' }, hardness: 1, tool: 'axe' });
-defBlock(B.JACK_O_LANTERN, { name: 'Светильник Джека', tex: { top: 'pumpkin_top', bottom: 'pumpkin_top', side: 'pumpkin_side', front: 'jack_face' }, hardness: 1, tool: 'axe', light: 15 });
-defBlock(B.OPAL_ORE, { name: 'Опаловая руда', tex: 'opal_ore', hardness: 4, tool: 'pickaxe', harvest: 3, drops: () => [[ITEM.OPAL, 1]], xp: [4, 8], light: 3 });
+defBlock(B.PUMPKIN, { name: 'Bí ngô', tex: { top: 'pumpkin_top', bottom: 'pumpkin_top', side: 'pumpkin_side', front: 'pumpkin_face' }, hardness: 1, tool: 'axe' });
+defBlock(B.JACK_O_LANTERN, { name: 'Đèn bí ngô', tex: { top: 'pumpkin_top', bottom: 'pumpkin_top', side: 'pumpkin_side', front: 'jack_face' }, hardness: 1, tool: 'axe', light: 15 });
+defBlock(B.OPAL_ORE, { name: 'Quặng opal', tex: 'opal_ore', hardness: 4, tool: 'pickaxe', harvest: 3, drops: () => [[ITEM.OPAL, 1]], xp: [4, 8], light: 3 });
 const isLadder = id => id >= B.LADDER && id <= B.LADDER_E;
 // blocks whose front face direction is kept in a tile entity
 const FACING_BLOCKS = new Set([B.FURNACE, B.CHEST, B.PUMPKIN, B.JACK_O_LANTERN]);
@@ -748,12 +749,12 @@ const ITEM = {
   CHESTNUT: 297, ROASTED_CHESTNUT: 298, MOSS_MEAT: 299, COOKED_MOSS: 360, RAY_MEMBRANE: 361, CHESTNUT_HEART: 362, ELIXIR: 363,
 };
 const TOOL_MATS = ['wood', 'stone', 'iron', 'diamond', 'opal'];
-const TOOL_MAT_NAMES = ['Деревянн', 'Каменн', 'Железн', 'Алмазн'];
+const TOOL_MAT_NAMES = ['gỗ', 'đá', 'sắt', 'kim cương'];
 const TOOL_TYPES = ['pickaxe', 'axe', 'shovel', 'sword', 'hoe'];
-const TOOL_TYPE_NAMES = { pickaxe: ['ая кирка', 'ая кирка', 'ая кирка', 'ая кирка'], axe: ['ый топор'], shovel: ['ая лопата'], sword: ['ый меч'], hoe: ['ая мотыга'] };
+const TOOL_TYPE_NAMES = { pickaxe: ['Cuốc', 'Cuốc', 'Cuốc', 'Cuốc'], axe: ['Rìu'], shovel: ['Xẻng'], sword: ['Kiếm'], hoe: ['Cuốc đất'] };
 const ARMOR_MATS = ['leather', 'iron', 'diamond', 'opal'];
 const ARMOR_SLOTS = ['helmet', 'chest', 'legs', 'boots'];
-const ARMOR_NAMES = [['Кожаный шлем', 'Кожаная куртка', 'Кожаные штаны', 'Кожаные ботинки'], ['Железный шлем', 'Железный нагрудник', 'Железные поножи', 'Железные ботинки'], ['Алмазный шлем', 'Алмазный нагрудник', 'Алмазные поножи', 'Алмазные ботинки'], ['Опаловый шлем', 'Опаловый нагрудник', 'Опаловые поножи', 'Опаловые ботинки']];
+const ARMOR_NAMES = [['Mũ da', 'Áo da', 'Quần da', 'Giày da'], ['Mũ sắt', 'Giáp ngực sắt', 'Giáp chân sắt', 'Giày sắt'], ['Mũ kim cương', 'Giáp ngực kim cương', 'Giáp chân kim cương', 'Giày kim cương'], ['Mũ opal', 'Giáp ngực opal', 'Giáp chân opal', 'Giày opal']];
 const MAT_COLORS = { wood: [160, 120, 64], stone: [138, 138, 138], iron: [225, 225, 225], diamond: [85, 235, 220], opal: [165, 225, 250], leather: [150, 90, 50] };
 const toolId = (mat, type) => 300 + TOOL_MATS.indexOf(mat) * 5 + TOOL_TYPES.indexOf(type);
 const armorId = (mat, slot) => 340 + ARMOR_MATS.indexOf(mat) * 4 + slot;
@@ -761,46 +762,46 @@ const armorId = (mat, slot) => 340 + ARMOR_MATS.indexOf(mat) * 4 + slot;
 const ITEMS = {};
 function defItem(id, o) { ITEMS[id] = Object.assign({ id, name: '?', stack: 64, draw: null }, o); }
 
-defItem(ITEM.STICK, { name: 'Палка', fuel: 5, draw: p => { p.line(3, 13, 12, 4, [104, 76, 40]); p.line(4, 13, 12, 5, [140, 105, 60]); } });
-defItem(ITEM.COAL, { name: 'Уголь', fuel: 80, draw: p => p.blob(8, 8, 5, 4, [40, 40, 40], 0.4) });
-defItem(ITEM.IRON_INGOT, { name: 'Железный слиток', draw: p => p.ingot([225, 225, 225]) });
-defItem(ITEM.GOLD_INGOT, { name: 'Золотой слиток', draw: p => p.ingot([250, 215, 60]) });
-defItem(ITEM.DIAMOND, { name: 'Алмаз', draw: p => { p.gem([90, 235, 225]); } });
-defItem(ITEM.APPLE, { name: 'Яблоко', food: [4, 2.4], draw: p => { p.blob(8, 9, 5, 5, [210, 30, 30], 0.3); p.line(8, 2, 8, 4, [90, 60, 30]); p.set(9, 3, [60, 150, 40]); p.set(10, 2, [60, 150, 40]); p.set(6, 7, [255, 140, 140]); } });
-defItem(ITEM.GOLDEN_APPLE, { name: 'Золотое яблоко', food: [4, 9.6], heal: 4, draw: p => { p.blob(8, 9, 5, 5, [245, 205, 50], 0.3); p.line(8, 2, 8, 4, [90, 60, 30]); p.set(6, 7, [255, 250, 180]); } });
-defItem(ITEM.SEEDS, { name: 'Семена пшеницы', draw: p => { for (const [x, y] of [[5, 6], [9, 5], [7, 9], [11, 9], [4, 11], [9, 12], [6, 3]]) { p.set(x, y, [120, 170, 60]); p.set(x + 1, y, [90, 130, 40]); p.set(x, y + 1, [150, 190, 80]); } } });
-defItem(ITEM.WHEAT, { name: 'Пшеница', draw: p => { for (let i = 0; i < 3; i++) { p.line(5 + i * 2, 14, 7 + i * 2, 5, [190, 160, 60]); p.blob(7 + i * 2, 4, 1, 3, [225, 195, 85], 0.2); } } });
-defItem(ITEM.BREAD, { name: 'Хлеб', food: [5, 6], draw: p => { p.blob(8, 9, 7, 3, [180, 120, 50], 0.3); for (const x of [4, 7, 10]) p.line(x, 7, x + 1, 9, [140, 90, 30]); } });
+defItem(ITEM.STICK, { name: 'Que gỗ', fuel: 5, draw: p => { p.line(3, 13, 12, 4, [104, 76, 40]); p.line(4, 13, 12, 5, [140, 105, 60]); } });
+defItem(ITEM.COAL, { name: 'Than', fuel: 80, draw: p => p.blob(8, 8, 5, 4, [40, 40, 40], 0.4) });
+defItem(ITEM.IRON_INGOT, { name: 'Thỏi sắt', draw: p => p.ingot([225, 225, 225]) });
+defItem(ITEM.GOLD_INGOT, { name: 'Thỏi vàng', draw: p => p.ingot([250, 215, 60]) });
+defItem(ITEM.DIAMOND, { name: 'Kim cương', draw: p => { p.gem([90, 235, 225]); } });
+defItem(ITEM.APPLE, { name: 'Táo', food: [4, 2.4], draw: p => { p.blob(8, 9, 5, 5, [210, 30, 30], 0.3); p.line(8, 2, 8, 4, [90, 60, 30]); p.set(9, 3, [60, 150, 40]); p.set(10, 2, [60, 150, 40]); p.set(6, 7, [255, 140, 140]); } });
+defItem(ITEM.GOLDEN_APPLE, { name: 'Táo vàng', food: [4, 9.6], heal: 4, draw: p => { p.blob(8, 9, 5, 5, [245, 205, 50], 0.3); p.line(8, 2, 8, 4, [90, 60, 30]); p.set(6, 7, [255, 250, 180]); } });
+defItem(ITEM.SEEDS, { name: 'Hạt lúa mì', draw: p => { for (const [x, y] of [[5, 6], [9, 5], [7, 9], [11, 9], [4, 11], [9, 12], [6, 3]]) { p.set(x, y, [120, 170, 60]); p.set(x + 1, y, [90, 130, 40]); p.set(x, y + 1, [150, 190, 80]); } } });
+defItem(ITEM.WHEAT, { name: 'Lúa mì', draw: p => { for (let i = 0; i < 3; i++) { p.line(5 + i * 2, 14, 7 + i * 2, 5, [190, 160, 60]); p.blob(7 + i * 2, 4, 1, 3, [225, 195, 85], 0.2); } } });
+defItem(ITEM.BREAD, { name: 'Bánh mì', food: [5, 6], draw: p => { p.blob(8, 9, 7, 3, [180, 120, 50], 0.3); for (const x of [4, 7, 10]) p.line(x, 7, x + 1, 9, [140, 90, 30]); } });
 const meat = (raw, c) => p => { p.blob(9, 8, 5, 4, c, 0.25); p.blob(4, 12, 2, 2, [240, 240, 230], 0.1); if (raw) p.specks([255, 255, 255], 3, 8, 8); };
-defItem(ITEM.PORK, { name: 'Сырая свинина', food: [3, 1.8], cook: ITEM.COOKED_PORK, draw: meat(true, [240, 150, 150]) });
-defItem(ITEM.COOKED_PORK, { name: 'Жареная свинина', food: [8, 12.8], draw: meat(false, [190, 120, 70]) });
-defItem(ITEM.BEEF, { name: 'Сырая говядина', food: [3, 1.8], draw: meat(true, [200, 50, 50]) });
-defItem(ITEM.STEAK, { name: 'Стейк', food: [8, 12.8], draw: meat(false, [120, 70, 40]) });
-defItem(ITEM.MUTTON, { name: 'Сырая баранина', food: [2, 1.2], draw: meat(true, [220, 80, 80]) });
-defItem(ITEM.COOKED_MUTTON, { name: 'Жареная баранина', food: [6, 9.6], draw: meat(false, [150, 90, 50]) });
+defItem(ITEM.PORK, { name: 'Thịt heo sống', food: [3, 1.8], cook: ITEM.COOKED_PORK, draw: meat(true, [240, 150, 150]) });
+defItem(ITEM.COOKED_PORK, { name: 'Thịt heo chín', food: [8, 12.8], draw: meat(false, [190, 120, 70]) });
+defItem(ITEM.BEEF, { name: 'Thịt bò sống', food: [3, 1.8], draw: meat(true, [200, 50, 50]) });
+defItem(ITEM.STEAK, { name: 'Bít tết', food: [8, 12.8], draw: meat(false, [120, 70, 40]) });
+defItem(ITEM.MUTTON, { name: 'Thịt cừu sống', food: [2, 1.2], draw: meat(true, [220, 80, 80]) });
+defItem(ITEM.COOKED_MUTTON, { name: 'Thịt cừu chín', food: [6, 9.6], draw: meat(false, [150, 90, 50]) });
 const drum = c => p => { p.blob(9, 7, 4, 4, c, 0.25); p.line(6, 10, 3, 13, [240, 235, 220]); p.set(2, 13, [240, 235, 220]); p.set(3, 14, [240, 235, 220]); };
-defItem(ITEM.CHICKEN, { name: 'Сырая курятина', food: [2, 1.2], draw: drum([245, 200, 180]) });
-defItem(ITEM.COOKED_CHICKEN, { name: 'Жареная курятина', food: [6, 7.2], draw: drum([200, 140, 70]) });
-defItem(ITEM.ROTTEN_FLESH, { name: 'Гнилая плоть', food: [4, 0.8], draw: p => { p.blob(8, 8, 5, 4, [130, 110, 60], 0.4); p.specks([90, 130, 50], 8, 8, 8); } });
-defItem(ITEM.EGG, { name: 'Яйцо', stack: 16, draw: p => p.blob(8, 9, 4, 5, [235, 220, 190], 0.2) });
-defItem(ITEM.LEATHER, { name: 'Кожа', draw: p => { p.blob(8, 8, 5, 5, [150, 90, 50], 0.3); p.set(3, 5, [0, 0, 0], 0); p.set(13, 11, [0, 0, 0], 0); } });
-defItem(ITEM.STRING, { name: 'Нить', draw: p => { for (let x = 2; x < 14; x++) p.set(x, (8 + Math.round(Math.sin(x * 0.9) * 2)) | 0, [235, 235, 235]); } });
-defItem(ITEM.BONE, { name: 'Кость', draw: p => { p.line(4, 12, 12, 4, [235, 235, 220]); p.blob(3, 12, 1, 1, [235, 235, 220], 0); p.blob(12, 3, 1, 1, [235, 235, 220], 0); } });
-defItem(ITEM.BONE_MEAL, { name: 'Костная мука', draw: p => { p.blob(8, 10, 5, 3, [240, 240, 235], 0.15); p.specks([200, 200, 200], 6, 8, 10); } });
-defItem(ITEM.GUNPOWDER, { name: 'Порох', draw: p => { p.blob(8, 10, 5, 3, [90, 90, 90], 0.3); p.specks([50, 50, 50], 8, 8, 10); } });
-defItem(ITEM.FEATHER, { name: 'Перо', draw: p => { p.line(3, 13, 12, 3, [230, 230, 230]); p.line(4, 11, 11, 3, [200, 200, 200]); p.line(5, 13, 13, 5, [210, 210, 210]); } });
-defItem(ITEM.SUGAR_CANE, { name: 'Сахарный тростник', place: B.SUGAR_CANE, draw: p => { for (const x of [5, 8, 11]) p.line(x, 2, x, 14, [120, 190, 80]); p.set(6, 6, [90, 160, 60]); } });
-defItem(ITEM.PAPER, { name: 'Бумага', draw: p => { p.rect(3, 3, 10, 10, [240, 240, 230]); p.rect(3, 12, 10, 1, [200, 200, 190]); } });
-defItem(ITEM.BOOK, { name: 'Книга', draw: p => { p.rect(3, 3, 10, 11, [120, 60, 30]); p.rect(11, 4, 2, 9, [240, 240, 230]); p.rect(5, 6, 4, 1, [200, 170, 70]); } });
-defItem(ITEM.BED, { name: 'Кровать', stack: 1, place: B.BED, draw: p => { p.rect(1, 6, 14, 4, [180, 30, 30]); p.rect(1, 6, 4, 4, [235, 235, 235]); p.rect(1, 10, 14, 2, [150, 110, 60]); p.rect(1, 12, 2, 2, [120, 90, 50]); p.rect(13, 12, 2, 2, [120, 90, 50]); } });
-defItem(ITEM.AMULET, { name: 'Амулет Глубин', stack: 1, glint: true, desc: ['Держите в руке: укажет путь', 'к порталу Сифта в древней шахте.', 'ПКМ по каркасу портала — активировать.'],
+defItem(ITEM.CHICKEN, { name: 'Thịt gà sống', food: [2, 1.2], draw: drum([245, 200, 180]) });
+defItem(ITEM.COOKED_CHICKEN, { name: 'Thịt gà chín', food: [6, 7.2], draw: drum([200, 140, 70]) });
+defItem(ITEM.ROTTEN_FLESH, { name: 'Thịt thối', food: [4, 0.8], draw: p => { p.blob(8, 8, 5, 4, [130, 110, 60], 0.4); p.specks([90, 130, 50], 8, 8, 8); } });
+defItem(ITEM.EGG, { name: 'Trứng', stack: 16, draw: p => p.blob(8, 9, 4, 5, [235, 220, 190], 0.2) });
+defItem(ITEM.LEATHER, { name: 'Da', draw: p => { p.blob(8, 8, 5, 5, [150, 90, 50], 0.3); p.set(3, 5, [0, 0, 0], 0); p.set(13, 11, [0, 0, 0], 0); } });
+defItem(ITEM.STRING, { name: 'Sợi chỉ', draw: p => { for (let x = 2; x < 14; x++) p.set(x, (8 + Math.round(Math.sin(x * 0.9) * 2)) | 0, [235, 235, 235]); } });
+defItem(ITEM.BONE, { name: 'Xương', draw: p => { p.line(4, 12, 12, 4, [235, 235, 220]); p.blob(3, 12, 1, 1, [235, 235, 220], 0); p.blob(12, 3, 1, 1, [235, 235, 220], 0); } });
+defItem(ITEM.BONE_MEAL, { name: 'Bột xương', draw: p => { p.blob(8, 10, 5, 3, [240, 240, 235], 0.15); p.specks([200, 200, 200], 6, 8, 10); } });
+defItem(ITEM.GUNPOWDER, { name: 'Thuốc súng', draw: p => { p.blob(8, 10, 5, 3, [90, 90, 90], 0.3); p.specks([50, 50, 50], 8, 8, 10); } });
+defItem(ITEM.FEATHER, { name: 'Lông vũ', draw: p => { p.line(3, 13, 12, 3, [230, 230, 230]); p.line(4, 11, 11, 3, [200, 200, 200]); p.line(5, 13, 13, 5, [210, 210, 210]); } });
+defItem(ITEM.SUGAR_CANE, { name: 'Mía', place: B.SUGAR_CANE, draw: p => { for (const x of [5, 8, 11]) p.line(x, 2, x, 14, [120, 190, 80]); p.set(6, 6, [90, 160, 60]); } });
+defItem(ITEM.PAPER, { name: 'Giấy', draw: p => { p.rect(3, 3, 10, 10, [240, 240, 230]); p.rect(3, 12, 10, 1, [200, 200, 190]); } });
+defItem(ITEM.BOOK, { name: 'Sách', draw: p => { p.rect(3, 3, 10, 11, [120, 60, 30]); p.rect(11, 4, 2, 9, [240, 240, 230]); p.rect(5, 6, 4, 1, [200, 170, 70]); } });
+defItem(ITEM.BED, { name: 'Giường', stack: 1, place: B.BED, draw: p => { p.rect(1, 6, 14, 4, [180, 30, 30]); p.rect(1, 6, 4, 4, [235, 235, 235]); p.rect(1, 10, 14, 2, [150, 110, 60]); p.rect(1, 12, 2, 2, [120, 90, 50]); p.rect(13, 12, 2, 2, [120, 90, 50]); } });
+defItem(ITEM.AMULET, { name: 'Bùa Vực Sâu', stack: 1, glint: true, desc: ['Cầm trên tay: nó chỉ đường', 'đến cổng Sift trong hầm mỏ cổ.', 'Chuột phải vào khung cổng để kích hoạt.'],
   draw: p => {
     p.line(4, 1, 8, 4, [200, 170, 70]); p.line(12, 1, 8, 4, [200, 170, 70]);
     p.blob(8, 9, 5, 5, [215, 180, 70], 0.1); p.blob(8, 9, 3, 3, [60, 230, 220], 0.15);
     p.set(7, 8, [220, 255, 255]); p.set(8, 7, [255, 255, 255]); p.set(10, 11, [30, 150, 160]);
   } });
-defItem(ITEM.SIFT_SHARD, { name: 'Осколок Сифта', draw: p => { p.gem([110, 240, 225]); p.set(6, 6, [255, 200, 240]); } });
-defItem(ITEM.GLOWBERRY, { name: 'Светоягоды', food: [3, 2.4], draw: p => { for (const [x, y] of [[5, 6], [9, 5], [7, 10], [11, 9]]) p.blob(x, y, 1, 1, [255, 120, 200], 0.2); p.line(5, 3, 11, 3, [70, 170, 150]); p.line(8, 3, 7, 9, [70, 170, 150]); } });
+defItem(ITEM.SIFT_SHARD, { name: 'Mảnh Sift', draw: p => { p.gem([110, 240, 225]); p.set(6, 6, [255, 200, 240]); } });
+defItem(ITEM.GLOWBERRY, { name: 'Quả sáng', food: [3, 2.4], draw: p => { for (const [x, y] of [[5, 6], [9, 5], [7, 10], [11, 9]]) p.blob(x, y, 1, 1, [255, 120, 200], 0.2); p.line(5, 3, 11, 3, [70, 170, 150]); p.line(8, 3, 7, 9, [70, 170, 150]); } });
 
 // ---- opal, survival gear, Sift creatures' loot ----
 const opalGem = p => {
@@ -810,28 +811,28 @@ const opalGem = p => {
   for (const [x, y] of [[5, 6], [8, 5], [10, 7], [6, 8], [9, 9], [7, 10], [11, 6], [4, 7]]) p.set(x, y, rb[(p.r() * rb.length) | 0]);
   p.set(6, 5, [255, 255, 255]);
 };
-defItem(ITEM.OPAL, { name: 'Опал', draw: opalGem, desc: ['Переливающийся самоцвет Сифта'] });
-defItem(ITEM.BOW, { name: 'Лук', stack: 1, durability: 384, bow: true, desc: ['Зажмите ПКМ, чтобы натянуть,', 'отпустите — выстрел. Нужны стрелы.'],
+defItem(ITEM.OPAL, { name: 'Opal', draw: opalGem, desc: ['Ngọc đổi màu của cõi Sift'] });
+defItem(ITEM.BOW, { name: 'Cung', stack: 1, durability: 384, bow: true, desc: ['Giữ chuột phải để kéo cung,,', 'thả ra để bắn. Cần có tên.'],
   draw: p => { const w = [120, 80, 40], s = [235, 235, 235]; for (let i = 0; i < 12; i++) { const a = -1.15 + i * 0.21; p.set(Math.round(9 - Math.cos(a) * 7), Math.round(8 + Math.sin(a) * 7), i % 4 === 0 ? [90, 60, 30] : w); } p.line(9, 1, 9, 15, s); p.set(10, 1, w); p.set(10, 15, w); } });
-defItem(ITEM.ARROW, { name: 'Стрела', draw: p => { p.line(3, 13, 12, 4, [140, 105, 60]); p.set(12, 3, [200, 200, 200]); p.set(13, 3, [160, 160, 160]); p.set(12, 4, [160, 160, 160]); p.set(11, 3, [200, 200, 200]); p.set(13, 5, [200, 200, 200]); p.set(2, 12, [235, 235, 235]); p.set(3, 14, [235, 235, 235]); p.set(2, 14, [210, 210, 210]); p.set(4, 14, [235, 235, 235]); } });
-defItem(ITEM.FLINT, { name: 'Кремень', draw: p => { p.blob(8, 9, 4, 5, [60, 60, 65], 0.35); p.set(6, 6, [150, 150, 160]); p.set(7, 5, [120, 120, 130]); } });
+defItem(ITEM.ARROW, { name: 'Mũi tên', draw: p => { p.line(3, 13, 12, 4, [140, 105, 60]); p.set(12, 3, [200, 200, 200]); p.set(13, 3, [160, 160, 160]); p.set(12, 4, [160, 160, 160]); p.set(11, 3, [200, 200, 200]); p.set(13, 5, [200, 200, 200]); p.set(2, 12, [235, 235, 235]); p.set(3, 14, [235, 235, 235]); p.set(2, 14, [210, 210, 210]); p.set(4, 14, [235, 235, 235]); } });
+defItem(ITEM.FLINT, { name: 'Đá lửa', draw: p => { p.blob(8, 9, 4, 5, [60, 60, 65], 0.35); p.set(6, 6, [150, 150, 160]); p.set(7, 5, [120, 120, 130]); } });
 const bucket = water => p => { const c = [200, 200, 205], d = [130, 130, 140];
   for (let y = 5; y < 14; y++) { const a = 3 + ((y - 5) / 3 | 0) * 0.5, b = 12 - ((y - 5) / 3 | 0) * 0.5; for (let x = Math.round(a); x <= Math.round(b); x++) p.set(x, y, x === Math.round(a) || x === Math.round(b) ? d : c); }
   for (let x = 3; x <= 12; x++) p.set(x, 4, d); if (water) for (let x = 4; x <= 11; x++) { p.set(x, 5, [50, 100, 220]); p.set(x, 6, [70, 130, 240]); }
   p.line(3, 4, 5, 1, d); p.line(12, 4, 10, 1, d); p.line(5, 1, 10, 1, d); };
-defItem(ITEM.BUCKET, { name: 'Ведро', stack: 16, draw: bucket(false), desc: ['ПКМ по воде — зачерпнуть'] });
-defItem(ITEM.WATER_BUCKET, { name: 'Ведро воды', stack: 1, draw: bucket(true), desc: ['ПКМ — вылить воду'] });
-defItem(ITEM.SUGAR, { name: 'Сахар', draw: p => { p.blob(8, 10, 5, 3, [250, 250, 250], 0.12); p.specks([215, 215, 225], 7, 8, 10); } });
-defItem(ITEM.PUMPKIN_PIE, { name: 'Тыквенный пирог', food: [8, 4.8], draw: p => { p.blob(8, 9, 6, 4, [215, 140, 50], 0.2); p.blob(8, 8, 5, 2, [235, 165, 70], 0.15); for (const x of [4, 7, 10, 12]) p.set(x, 7, [250, 220, 160]); } });
+defItem(ITEM.BUCKET, { name: 'Xô', stack: 16, draw: bucket(false), desc: ['Chuột phải vào nước để múc'] });
+defItem(ITEM.WATER_BUCKET, { name: 'Xô nước', stack: 1, draw: bucket(true), desc: ['Chuột phải để đổ nước'] });
+defItem(ITEM.SUGAR, { name: 'Đường', draw: p => { p.blob(8, 10, 5, 3, [250, 250, 250], 0.12); p.specks([215, 215, 225], 7, 8, 10); } });
+defItem(ITEM.PUMPKIN_PIE, { name: 'Bánh bí ngô', food: [8, 4.8], draw: p => { p.blob(8, 9, 6, 4, [215, 140, 50], 0.2); p.blob(8, 8, 5, 2, [235, 165, 70], 0.15); for (const x of [4, 7, 10, 12]) p.set(x, 7, [250, 220, 160]); } });
 const nut = (c, roast) => p => { p.blob(8, 9, 5, 5, c, 0.2); p.blob(8, 12, 4, 1, roast ? [140, 100, 70] : [215, 190, 150], 0.1); p.set(6, 6, roast ? [180, 120, 80] : [190, 120, 80]); p.set(8, 3, [70, 40, 20]); p.set(8, 4, [90, 55, 25]); if (roast) p.specks([60, 30, 15], 5, 8, 8); };
-defItem(ITEM.CHESTNUT, { name: 'Каштан', food: [2, 1.2], draw: nut([125, 60, 30]) });
-defItem(ITEM.ROASTED_CHESTNUT, { name: 'Жареный каштан', food: [5, 6], draw: nut([95, 50, 25], true) });
-defItem(ITEM.MOSS_MEAT, { name: 'Сырая моховина', food: [3, 1.8], draw: meat(true, [120, 200, 170]) });
-defItem(ITEM.COOKED_MOSS, { name: 'Жареная моховина', food: [7, 10], draw: meat(false, [110, 150, 100]) });
-defItem(ITEM.RAY_MEMBRANE, { name: 'Мембрана ската', draw: p => { for (let y = 3; y < 14; y++) { const w = 6 - Math.abs(y - 8) * 0.6; for (let x = Math.round(8 - w); x <= Math.round(8 + w); x++) p.set(x, y, p.shade([200, 160, 240], 0.85 + p.r() * 0.25), 220); } p.line(8, 3, 8, 13, [150, 110, 210]); } });
-defItem(ITEM.ELIXIR, { name: 'Эликсир парения', stack: 8, drink: true, effect: { slowFall: 90 }, glint: true, desc: ['Выпить (ПКМ): 90 с плавного падения'],
+defItem(ITEM.CHESTNUT, { name: 'Hạt dẻ', food: [2, 1.2], draw: nut([125, 60, 30]) });
+defItem(ITEM.ROASTED_CHESTNUT, { name: 'Hạt dẻ nướng', food: [5, 6], draw: nut([95, 50, 25], true) });
+defItem(ITEM.MOSS_MEAT, { name: 'Thịt rêu sống', food: [3, 1.8], draw: meat(true, [120, 200, 170]) });
+defItem(ITEM.COOKED_MOSS, { name: 'Thịt rêu chín', food: [7, 10], draw: meat(false, [110, 150, 100]) });
+defItem(ITEM.RAY_MEMBRANE, { name: 'Màng cá đuối', draw: p => { for (let y = 3; y < 14; y++) { const w = 6 - Math.abs(y - 8) * 0.6; for (let x = Math.round(8 - w); x <= Math.round(8 + w); x++) p.set(x, y, p.shade([200, 160, 240], 0.85 + p.r() * 0.25), 220); } p.line(8, 3, 8, 13, [150, 110, 210]); } });
+defItem(ITEM.ELIXIR, { name: 'Thuốc bay lượn', stack: 8, drink: true, effect: { slowFall: 90 }, glint: true, desc: ['Uống (chuột phải): rơi chậm 90 giây'],
   draw: p => { const g = [210, 230, 240]; p.rect(7, 2, 2, 2, [150, 110, 70]); p.rect(7, 4, 2, 2, g); p.blob(8, 10, 4, 4, [235, 140, 220], 0.2); p.set(6, 8, [255, 230, 250]); p.set(6, 9, [255, 255, 255]); } });
-defItem(ITEM.CHESTNUT_HEART, { name: 'Сердце Большого Каштана', stack: 1, glint: true, desc: ['Трофей за победу над боссом Сифта.', 'Тёплое и тихо стучит…'],
+defItem(ITEM.CHESTNUT_HEART, { name: 'Tim Đại Hạt Dẻ', stack: 1, glint: true, desc: ['Chiến tích hạ trùm cõi Sift.', 'Ấm và đập khe khẽ…'],
   draw: p => { p.blob(8, 9, 6, 5, [150, 70, 30], 0.15); p.blob(8, 9, 3, 3, [255, 150, 60], 0.15); p.set(7, 8, [255, 230, 160]); for (const [x, y] of [[2, 6], [14, 6], [3, 13], [13, 13], [8, 2]]) p.set(x, y, [90, 150, 50]); } });
 
 // tools
@@ -839,11 +840,11 @@ const TIER_SPEED = [2, 4, 6, 8, 10], TIER_DUR = [59, 131, 250, 1561, 2400];
 const DMG = { sword: [4, 5, 6, 7, 8.5], axe: [7, 9, 9, 9, 10], pickaxe: [2, 3, 4, 5, 6], shovel: [2.5, 3.5, 4.5, 5.5, 6.5], hoe: [1, 1, 1, 1, 1] };
 const ASPD = { sword: [1.6, 1.6, 1.6, 1.6, 1.7], axe: [0.8, 0.8, 0.9, 1, 1.05], pickaxe: [1.2, 1.2, 1.2, 1.2, 1.3], shovel: [1, 1, 1, 1, 1.1], hoe: [1, 2, 3, 4, 4] };
 const TOOL_NAME = {
-  pickaxe: ['Деревянная кирка', 'Каменная кирка', 'Железная кирка', 'Алмазная кирка', 'Опаловая кирка'],
-  axe: ['Деревянный топор', 'Каменный топор', 'Железный топор', 'Алмазный топор', 'Опаловый топор'],
-  shovel: ['Деревянная лопата', 'Каменная лопата', 'Железная лопата', 'Алмазная лопата', 'Опаловая лопата'],
-  sword: ['Деревянный меч', 'Каменный меч', 'Железный меч', 'Алмазный меч', 'Опаловый меч'],
-  hoe: ['Деревянная мотыга', 'Каменная мотыга', 'Железная мотыга', 'Алмазная мотыга', 'Опаловая мотыга'],
+  pickaxe: ['Cuốc gỗ', 'Cuốc đá', 'Cuốc sắt', 'Cuốc kim cương', 'Cuốc opal'],
+  axe: ['Rìu gỗ', 'Rìu đá', 'Rìu sắt', 'Rìu kim cương', 'Rìu opal'],
+  shovel: ['Xẻng gỗ', 'Xẻng đá', 'Xẻng sắt', 'Xẻng kim cương', 'Xẻng opal'],
+  sword: ['Kiếm gỗ', 'Kiếm đá', 'Kiếm sắt', 'Kiếm kim cương', 'Kiếm opal'],
+  hoe: ['Cuốc đất gỗ', 'Cuốc đất đá', 'Cuốc đất sắt', 'Cuốc đất kim cương', 'Cuốc đất opal'],
 };
 TOOL_MATS.forEach((mat, m) => TOOL_TYPES.forEach(type => {
   const c = MAT_COLORS[mat];
@@ -949,20 +950,20 @@ const Items = {
     return (Textures.iconCache[key] = this.iconCanvas(id).toDataURL());
   },
   romans: ['', 'I', 'II', 'III', 'IV', 'V'],
-  enchNames: { efficiency: 'Эффективность', unbreaking: 'Прочность', sharpness: 'Острота', protection: 'Защита' },
+  enchNames: { efficiency: 'Hiệu suất', unbreaking: 'Độ bền', sharpness: 'Sắc bén', protection: 'Bảo vệ' },
   tooltip(stack) {
     const d = ITEMS[stack.id];
     const lines = [];
     lines.push(`<div class="tName ${stack.ench || d.glint ? 'ench' : ''}">${escapeHtml(this.name(stack))}</div>`);
     if (stack.ench) for (const k in stack.ench) lines.push(`<div class="tEnch">${this.enchNames[k]} ${this.romans[stack.ench[k]]}</div>`);
-    if (d.food && !d.drink) lines.push(`<div class="tLine">Голод: +${d.food[0]}, насыщение: +${d.food[1]}</div>`);
-    if (d.armor) lines.push(`<div class="tBlue">+${d.armor.points} к броне</div>`);
-    if (d.tool || d.damage) lines.push(`<div class="tLine">Урон: ${d.damage}, скорость атаки: ${d.attackSpeed}</div>`);
-    if (d.tool && d.tool.type !== 'sword' && d.tool.type !== 'hoe') lines.push(`<div class="tLine">Скорость добычи: ×${d.tool.speed}</div>`);
-    if (d.durability) lines.push(`<div class="tLine">Прочность: ${d.durability - (stack.dmg || 0)} / ${d.durability}</div>`);
+    if (d.food && !d.drink) lines.push(`<div class="tLine">Độ đói: +${d.food[0]}, độ no: +${d.food[1]}</div>`);
+    if (d.armor) lines.push(`<div class="tBlue">+${d.armor.points} giáp</div>`);
+    if (d.tool || d.damage) lines.push(`<div class="tLine">Sát thương: ${d.damage}, tốc độ đánh: ${d.attackSpeed}</div>`);
+    if (d.tool && d.tool.type !== 'sword' && d.tool.type !== 'hoe') lines.push(`<div class="tLine">Tốc độ đào: ×${d.tool.speed}</div>`);
+    if (d.durability) lines.push(`<div class="tLine">Độ bền: ${d.durability - (stack.dmg || 0)} / ${d.durability}</div>`);
     if (d.desc) for (const l of d.desc) lines.push(`<div class="tBlue">${l}</div>`);
-    if (d.fuel) lines.push(`<div class="tLine">Топливо: ${d.fuel} с</div>`);
-    if (d.isBlock && BLOCKS[stack.id].interact) lines.push(`<div class="tLine">ПКМ по блоку — использовать</div>`);
+    if (d.fuel) lines.push(`<div class="tLine">Nhiên liệu: ${d.fuel} giây</div>`);
+    if (d.isBlock && BLOCKS[stack.id].interact) lines.push(`<div class="tLine">Chuột phải vào khối để dùng</div>`);
     return lines.join('');
   },
 };
@@ -2617,7 +2618,7 @@ class Player {
   addXp(n) {
     this.score += n;
     this.xpProg += n / xpToNext(this.level);
-    while (this.xpProg >= 1) { this.xpProg = (this.xpProg - 1) * xpToNext(this.level) / xpToNext(this.level + 1); this.level++; this.game.ui.message(`Уровень опыта: ${this.level}`); }
+    while (this.xpProg >= 1) { this.xpProg = (this.xpProg - 1) * xpToNext(this.level) / xpToNext(this.level + 1); this.level++; this.game.ui.message(`Cấp kinh nghiệm: ${this.level}`); }
     this.game.ui.dirtyHud = true;
   }
   spendLevels(n) { this.level = Math.max(0, this.level - n); this.game.ui.dirtyHud = true; }
@@ -2744,7 +2745,7 @@ class Player {
     this.invuln = Math.max(0, this.invuln - dt);
     this.hurtTilt = Math.max(0, this.hurtTilt - dt * 3);
     this.attackTimer += dt;
-    for (const e in this.effects) { this.effects[e] -= dt; if (this.effects[e] <= 0) { delete this.effects[e]; if (e === 'slowFall') this.game.ui.message('Действие эликсира парения закончилось'); } }
+    for (const e in this.effects) { this.effects[e] -= dt; if (this.effects[e] <= 0) { delete this.effects[e]; if (e === 'slowFall') this.game.ui.message('Thuốc bay lượn đã hết tác dụng'); } }
     if (!this.creative) this.survivalTick(dt);
   }
   survivalTick(dt) {
@@ -2928,32 +2929,32 @@ class EntityManager {
 // ===== Mobs: animals & monsters with simple AI =====
 const P16 = 1 / 16;
 const MOB_DEFS = {
-  pig: { name: 'Свинья', hw: 0.45, h: 0.9, health: 10, speed: 1.3, breed: [ITEM.APPLE, ITEM.WHEAT], xp: [1, 3],
+  pig: { name: 'Heo', hw: 0.45, h: 0.9, health: 10, speed: 1.3, breed: [ITEM.APPLE, ITEM.WHEAT], xp: [1, 3],
     drops: () => [[ITEM.PORK, 1 + rnd(3)]], color: 0xf0a0a0 },
-  cow: { name: 'Корова', hw: 0.45, h: 1.4, health: 10, speed: 1.2, breed: [ITEM.WHEAT], xp: [1, 3],
+  cow: { name: 'Bò', hw: 0.45, h: 1.4, health: 10, speed: 1.2, breed: [ITEM.WHEAT], xp: [1, 3],
     drops: () => [[ITEM.BEEF, 1 + rnd(3)], [ITEM.LEATHER, rnd(3)]], color: 0x4a3222 },
-  sheep: { name: 'Овца', hw: 0.45, h: 1.3, health: 8, speed: 1.2, breed: [ITEM.WHEAT], xp: [1, 3],
+  sheep: { name: 'Cừu', hw: 0.45, h: 1.3, health: 8, speed: 1.2, breed: [ITEM.WHEAT], xp: [1, 3],
     drops: () => [[B.WOOL, 1], [ITEM.MUTTON, 1 + rnd(2)]], color: 0xeeeeee },
-  chicken: { name: 'Курица', hw: 0.2, h: 0.7, health: 4, speed: 1.1, breed: [ITEM.SEEDS], xp: [1, 3],
+  chicken: { name: 'Gà', hw: 0.2, h: 0.7, health: 4, speed: 1.1, breed: [ITEM.SEEDS], xp: [1, 3],
     drops: () => [[ITEM.CHICKEN, 1], [ITEM.FEATHER, rnd(3)]], color: 0xffffff },
-  siftling: { name: 'Сифтлинг', hw: 0.35, h: 0.8, health: 10, speed: 1.6, breed: [ITEM.GLOWBERRY], xp: [1, 3],
+  siftling: { name: 'Sift con', hw: 0.35, h: 0.8, health: 10, speed: 1.6, breed: [ITEM.GLOWBERRY], xp: [1, 3],
     drops: () => [[ITEM.SIFT_SHARD, rnd(2)], [ITEM.GLOWBERRY, rnd(2)]], color: 0xcfeff2 },
-  zombie: { name: 'Зомби', hw: 0.3, h: 1.95, health: 20, speed: 2.4, hostile: true, burns: true, melee: true, armRest: -Math.PI / 2, attack: 3, xp: [5, 5],
+  zombie: { name: 'Xác sống', hw: 0.3, h: 1.95, health: 20, speed: 2.4, hostile: true, burns: true, melee: true, armRest: -Math.PI / 2, attack: 3, xp: [5, 5],
     drops: () => [[ITEM.ROTTEN_FLESH, rnd(3)]] },
-  skeleton: { name: 'Скелет', hw: 0.3, h: 1.95, health: 20, speed: 2.5, hostile: true, burns: true, xp: [5, 5],
+  skeleton: { name: 'Bộ xương', hw: 0.3, h: 1.95, health: 20, speed: 2.5, hostile: true, burns: true, xp: [5, 5],
     drops: () => [[ITEM.BONE, rnd(3)]] },
-  spider: { name: 'Паук', hw: 0.7, h: 0.9, health: 16, speed: 3.2, hostile: true, climbs: true, melee: true, attack: 2, xp: [5, 5],
+  spider: { name: 'Nhện', hw: 0.7, h: 0.9, health: 16, speed: 3.2, hostile: true, climbs: true, melee: true, attack: 2, xp: [5, 5],
     drops: () => [[ITEM.STRING, rnd(3)]] },
-  creeper: { name: 'Крипер', hw: 0.3, h: 1.7, health: 20, speed: 2.1, hostile: true, xp: [5, 5],
+  creeper: { name: 'Creeper', hw: 0.3, h: 1.7, health: 20, speed: 2.1, hostile: true, xp: [5, 5],
     drops: () => [[ITEM.GUNPOWDER, rnd(3)]] },
   // --- creatures of the Sift ---
-  mossback: { name: 'Моховик', hw: 0.45, h: 1.7, health: 12, speed: 1.4, breed: [ITEM.GLOWBERRY], xp: [1, 3],
+  mossback: { name: 'Quái rêu', hw: 0.45, h: 1.7, health: 12, speed: 1.4, breed: [ITEM.GLOWBERRY], xp: [1, 3],
     drops: () => [[ITEM.MOSS_MEAT, 1 + rnd(2)], [ITEM.SIFT_SHARD, rnd(2)]] },
-  chestnutling: { name: 'Каштанчик', hw: 0.3, h: 0.75, health: 8, speed: 3.4, hostile: true, melee: true, hops: true, attack: 2, xp: [3, 5],
+  chestnutling: { name: 'Hạt dẻ con', hw: 0.3, h: 0.75, health: 8, speed: 3.4, hostile: true, melee: true, hops: true, attack: 2, xp: [3, 5],
     drops: () => [[ITEM.CHESTNUT, rnd(3)]] },
-  crystal_golem: { name: 'Кристальный голем', hw: 0.6, h: 2.4, health: 34, speed: 1.7, hostile: true, melee: true, armRest: 0, attack: 6, reach: 1.9, kbResist: 0.6, xp: [8, 12],
+  crystal_golem: { name: 'Người đá pha lê', hw: 0.6, h: 2.4, health: 34, speed: 1.7, hostile: true, melee: true, armRest: 0, attack: 6, reach: 1.9, kbResist: 0.6, xp: [8, 12],
     drops: () => [[ITEM.SIFT_SHARD, 1 + rnd(3)], [ITEM.OPAL, Math.random() < 0.15 ? 1 : 0]] },
-  sky_ray: { name: 'Небесный скат', hw: 0.6, h: 0.5, health: 14, speed: 3, hostile: true, flying: true, attack: 3, xp: [5, 7],
+  sky_ray: { name: 'Cá đuối trời', hw: 0.6, h: 0.5, health: 14, speed: 3, hostile: true, flying: true, attack: 3, xp: [5, 7],
     drops: () => [[ITEM.RAY_MEMBRANE, rnd(3)]] },
 };
 function rnd(n) { return (Math.random() * n) | 0; }
@@ -3402,9 +3403,9 @@ class MobManager {
 // Each limb and the head have their own HP. The torso is protected while any other part remains:
 // break every part until only the torso is left.
 const BOSS_PARTS = [
-  { key: 'legL', name: 'Левая нога', hp: 45 }, { key: 'legR', name: 'Правая нога', hp: 45 },
-  { key: 'armL', name: 'Левая рука', hp: 55 }, { key: 'armR', name: 'Правая рука', hp: 55 },
-  { key: 'head', name: 'Голова', hp: 90 },
+  { key: 'legL', name: 'Chân trái', hp: 45 }, { key: 'legR', name: 'Chân phải', hp: 45 },
+  { key: 'armL', name: 'Tay trái', hp: 55 }, { key: 'armR', name: 'Tay phải', hp: 55 },
+  { key: 'head', name: 'Đầu', hp: 90 },
 ];
 
 class Tornado {
@@ -3445,11 +3446,11 @@ class Tornado {
 
 class Boss {
   constructor(game, lair) {
-    this.game = game; this.lair = lair; this.type = 'boss'; this.def = { name: 'Большой Каштан', hostile: true };
+    this.game = game; this.lair = lair; this.type = 'boss'; this.def = { name: 'Đại Hạt Dẻ', hostile: true };
     this.floor = lair.y + 1;
     this.pos = new THREE.Vector3(lair.x + 0.5, this.floor, lair.z + 0.5); this.yaw = 0;
     this.parts = {}; for (const p of BOSS_PARTS) this.parts[p.key] = { key: p.key, name: p.name, hp: p.hp, max: p.hp, alive: true, invuln: 0, flash: 0 };
-    this.torso = { key: 'torso', name: 'Торс', alive: true, flash: 0 };
+    this.torso = { key: 'torso', name: 'Thân', alive: true, flash: 0 };
     this.tornados = []; this.mats = [];
     this.throwCd = 3; this.windup = 0; this.windArm = null; this.hurricaneCd = 7; this.stompCd = 4; this.stomp = 0; this.minionCd = 12;
     this.walk = 0; this.hipsY = 3; this.dying = 0; this.dead = false; this.shieldMsg = 0; this.intro = 2.5;
@@ -3526,7 +3527,7 @@ class Boss {
     const pr = this.proxies.find(p => p.key === key);
     if (key === 'torso') {
       r.spawnParticles(pr.pos.x, pr.pos.y, pr.pos.z, [0.6, 1, 0.95], 8, 1.2, 2, 0.5, -1);
-      if (this.shieldMsg <= 0) { g.ui.message('Торс неуязвим! Сначала сломайте ноги, руки и голову.'); this.shieldMsg = 4; }
+      if (this.shieldMsg <= 0) { g.ui.message('Thân bất tử! Hãy phá chân, tay và đầu trước.'); this.shieldMsg = 4; }
       return false;
     }
     const p = this.parts[key];
@@ -3546,9 +3547,9 @@ class Boss {
     for (let i = 0; i < 2 + rnd(3); i++) g.entities.drop(Items.make(ITEM.CHESTNUT, 1), pr.pos.x, pr.pos.y, pr.pos.z);
     g.player.addXp(10);
     if (this.brokenCount >= BOSS_PARTS.length) {
-      g.ui.message('Остался только торс… Большой Каштан трескается!');
+      g.ui.message('Chỉ còn thân… Đại Hạt Dẻ đang nứt ra!');
       this.dying = 3.2;
-    } else g.ui.message(`${p.name} Большого Каштана сломана! Осталось частей: ${BOSS_PARTS.length - this.brokenCount}`);
+    } else g.ui.message(`${p.name} của Đại Hạt Dẻ đã gãy! Số phần còn lại: ${BOSS_PARTS.length - this.brokenCount}`);
   }
   center() { return new THREE.Vector3(this.pos.x, this.pos.y + this.hipsY + 1.7, this.pos.z); }
   update(dt) {
@@ -3612,7 +3613,7 @@ class Boss {
       this.hurricaneCd = 9;
       const f = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
       this.tornados.push(new Tornado(g, this.pos.x + f.x * 3, this.floor, this.pos.z + f.z * 3));
-      g.ui.message('Большой Каштан призывает ураган!');
+      g.ui.message('Đại Hạt Dẻ gọi bão!');
       const c = this.center(); r.spawnParticles(c.x, c.y + 2, c.z, [0.85, 1, 0.9], 30, 1.5, 4, 0.8, -1);
     }
     if (P.head.alive) { const e = this.hurricaneCd < 1.5 ? 0.5 + Math.sin(now * 25) * 0.5 : 0; this.headG.rotation.y = Math.sin(now * 0.8) * 0.25 + e * 0.1; }
@@ -3743,7 +3744,7 @@ class UI {
     const g = this.game;
     $('btnNewWorld').onclick = () => { $('cwSeed').value = ''; this.show('createMenu'); };
     $('btnCreateBack').onclick = () => this.showMainMenu();
-    $('btnCreate').onclick = () => g.createWorld({ name: $('cwName').value.trim() || 'Новый мир', seed: $('cwSeed').value, mode: $('cwMode').value, keepInventory: $('cwKeepInv').checked, mobGriefing: $('cwGrief').checked });
+    $('btnCreate').onclick = () => g.createWorld({ name: $('cwName').value.trim() || 'Thế giới mới', seed: $('cwSeed').value, mode: $('cwMode').value, keepInventory: $('cwKeepInv').checked, mobGriefing: $('cwGrief').checked });
     $('btnResume').onclick = () => g.resume();
     $('btnMode').onclick = () => { g.setMode(g.mode === 'creative' ? 'survival' : 'creative'); this.updatePauseButtons(); };
     $('btnKeepInv').onclick = () => { g.rules.keepInventory = !g.rules.keepInventory; this.updatePauseButtons(); };
@@ -3771,26 +3772,26 @@ class UI {
   }
   updatePauseButtons() {
     const g = this.game;
-    $('btnMode').textContent = 'Режим: ' + (g.mode === 'creative' ? 'Творческий' : 'Выживание');
-    $('btnKeepInv').textContent = 'Сохранение инвентаря: ' + (g.rules.keepInventory ? 'вкл' : 'выкл');
-    $('btnGrief').textContent = 'Разрушения от криперов: ' + (g.rules.mobGriefing ? 'вкл' : 'выкл');
+    $('btnMode').textContent = 'Chế độ: ' + (g.mode === 'creative' ? 'Sáng tạo' : 'Sinh tồn');
+    $('btnKeepInv').textContent = 'Giữ đồ: ' + (g.rules.keepInventory ? 'bật' : 'tắt');
+    $('btnGrief').textContent = 'Creeper phá khối: ' + (g.rules.mobGriefing ? 'bật' : 'tắt');
   }
   showMainMenu() {
     this.show('mainMenu'); $('hud').classList.add('hidden');
     const list = $('worldList'); list.innerHTML = '';
     const worlds = SaveSystem.list();
-    if (!worlds.length) list.innerHTML = '<div class="empty">Нет сохранённых миров. Создайте новый!</div>';
+    if (!worlds.length) list.innerHTML = '<div class="empty">Chưa có thế giới nào. Hãy tạo mới!</div>';
     for (const w of worlds) {
       const d = document.createElement('div'); d.className = 'worldItem';
-      d.innerHTML = `<div class="info"><b>${escapeHtml(w.name)}</b><br>${w.mode === 'creative' ? 'Творческий' : 'Выживание'} · seed ${w.seed}<br>${new Date(w.lastPlayed).toLocaleString('ru-RU')}</div>`;
-      const play = document.createElement('button'); play.className = 'mcbtn'; play.textContent = 'Играть'; play.onclick = () => this.game.loadWorld(w.id);
-      const del = document.createElement('button'); del.className = 'mcbtn'; del.textContent = 'Удалить';
-      del.onclick = () => { if (confirm(`Удалить мир «${w.name}»? Это нельзя отменить.`)) { SaveSystem.remove(w.id); this.showMainMenu(); } };
+      d.innerHTML = `<div class="info"><b>${escapeHtml(w.name)}</b><br>${w.mode === 'creative' ? 'Sáng tạo' : 'Sinh tồn'} · seed ${w.seed}<br>${new Date(w.lastPlayed).toLocaleString('ru-RU')}</div>`;
+      const play = document.createElement('button'); play.className = 'mcbtn'; play.textContent = 'Chơi'; play.onclick = () => this.game.loadWorld(w.id);
+      const del = document.createElement('button'); del.className = 'mcbtn'; del.textContent = 'Xóa';
+      del.onclick = () => { if (confirm(`Xóa thế giới «${w.name}»? Không thể hoàn tác.`)) { SaveSystem.remove(w.id); this.showMainMenu(); } };
       d.append(play, del); list.appendChild(d);
     }
   }
   showDeath(msg) {
-    $('deathScore').innerHTML = `${escapeHtml(msg)}<br>Счёт: <b>${this.game.player.score}</b>`;
+    $('deathScore').innerHTML = `${escapeHtml(msg)}<br>Điểm: <b>${this.game.player.score}</b>`;
     this.show('deathScreen');
   }
 
@@ -3863,7 +3864,7 @@ class UI {
     let hp = 0, max = 0; const chips = [];
     for (const p of BOSS_PARTS) { const s = boss.parts[p.key]; hp += Math.max(0, s.hp); max += s.max; chips.push(`<span class="${s.alive ? '' : 'broken'}">${s.name}: ${Math.ceil(Math.max(0, s.hp))}</span>`); }
     const open = boss.brokenCount >= BOSS_PARTS.length;
-    chips.push(`<span class="${open ? 'open' : 'shield'}">Торс: ${open ? 'трескается!' : 'неуязвим'}</span>`);
+    chips.push(`<span class="${open ? 'open' : 'shield'}">Thân: ${open ? 'đang nứt!' : 'bất tử'}</span>`);
     const key = chips.join('');
     if (key !== this.lastBossKey) { this.lastBossKey = key; $('bossParts').innerHTML = key; $('bossHp').firstChild.style.width = (hp / max * 100) + '%'; }
   }
@@ -3934,22 +3935,22 @@ class UI {
     let h = '';
     const invAll = this.invRefs();
     const main = invAll.slice(9), hot = invAll.slice(0, 9);
-    const invHTML = () => `<div class="title invSection">Инвентарь</div>${this.sectionHTML(main, 9)}<div class="hotbarSection">${this.sectionHTML(hot, 9)}</div>`;
+    const invHTML = () => `<div class="title invSection">Túi đồ</div>${this.sectionHTML(main, 9)}<div class="hotbarSection">${this.sectionHTML(hot, 9)}</div>`;
     if (c.type === 'inventory') {
       const armor = this.armorRefs();
       h += `<div class="row"><div class="armorCol">${armor.map(r => this.slotTag(r)).join('')}</div>
         <div class="playerView" id="pvStats"></div>
-        <div><div class="title">Создание</div><div class="row">${this.sectionHTML(this.gridRefs(inv.craft), 2)}<div class="arrow"></div>${this.slotTag(this.craftResultRef(inv.craft, 2))}</div></div></div>`;
+        <div><div class="title">Chế tạo</div><div class="row">${this.sectionHTML(this.gridRefs(inv.craft), 2)}<div class="arrow"></div>${this.slotTag(this.craftResultRef(inv.craft, 2))}</div></div></div>`;
       h += invHTML();
     } else if (c.type === 'creative') {
       const ids = Object.keys(ITEMS).map(Number).filter(id => !ITEMS[id].hidden).sort((a, b) => a - b);
       const pal = ids.map(id => ({ palette: id, get: () => Items.make(id, 1) }));
       const armor = this.armorRefs();
-      h += `<div class="title">Творческий инвентарь — все предметы (Shift+клик — сразу в инвентарь, клик с предметом — удалить)</div>
-        ${this.sectionHTML(pal, 9, 'creativeGrid')}<div class="title invSection">Броня</div><div class="row">${armor.map(r => this.slotTag(r)).join('')}</div>`;
+      h += `<div class="title">Kho sáng tạo — mọi vật phẩm (Shift+bấm — vào túi, bấm khi đang cầm đồ — xóa)</div>
+        ${this.sectionHTML(pal, 9, 'creativeGrid')}<div class="title invSection">Giáp</div><div class="row">${armor.map(r => this.slotTag(r)).join('')}</div>`;
       h += invHTML();
     } else if (c.type === 'crafting') {
-      h += `<div class="title">Верстак</div><div class="row" style="padding-left:40px">${this.sectionHTML(this.gridRefs(this.table), 3)}<div class="arrow"></div>${this.slotTag(this.craftResultRef(this.table, 3))}</div>`;
+      h += `<div class="title">Bàn chế tạo</div><div class="row" style="padding-left:40px">${this.sectionHTML(this.gridRefs(this.table), 3)}<div class="arrow"></div>${this.slotTag(this.craftResultRef(this.table, 3))}</div>`;
       h += invHTML();
     } else if (c.type === 'furnace') {
       const te = c.data;
@@ -3961,26 +3962,26 @@ class UI {
         else { if (inv.cursor && !(Items.same(inv.cursor, te.output) && inv.cursor.count + te.output.count <= Items.maxStack(te.output.id))) return; if (inv.cursor) inv.cursor.count += te.output.count; else inv.cursor = te.output; te.output = null; }
         if (te.xp >= 1) { const n = Math.floor(te.xp); te.xp -= n; this.game.player.addXp(n); }
       } };
-      h += `<div class="title">Печь</div><div class="row" style="padding-left:60px"><div>${this.slotTag(inRef)}<div class="flame"><div id="fFlame"></div></div>${this.slotTag(fuelRef)}</div>
+      h += `<div class="title">Lò nung</div><div class="row" style="padding-left:60px"><div>${this.slotTag(inRef)}<div class="flame"><div id="fFlame"></div></div>${this.slotTag(fuelRef)}</div>
         <div class="progressArrow"><div id="fArrow"></div></div>${this.slotTag(outRef)}</div>`;
       h += invHTML();
     } else if (c.type === 'chest') {
       const te = c.data;
       const refs = te.items.map((_, i) => ({ get: () => te.items[i], set: v => { te.items[i] = v; } }));
-      h += `<div class="title">Сундук</div>${this.sectionHTML(refs, 9)}`;
+      h += `<div class="title">Rương</div>${this.sectionHTML(refs, 9)}`;
       h += invHTML();
     } else if (c.type === 'enchant') {
       const ref = { get: () => this.encItem, set: v => { this.encItem = v; this.encOpts = null; }, max: 1, canPlace: s => !!this.enchantable(s) };
-      h += `<div class="title">Зачаровать</div><div class="row"><div style="padding:0 20px">${this.slotTag(ref)}</div><div id="encOpts"></div></div>`;
+      h += `<div class="title">Phù phép</div><div class="row"><div style="padding:0 20px">${this.slotTag(ref)}</div><div id="encOpts"></div></div>`;
       h += invHTML();
     } else if (c.type === 'anvil') {
       const a = { get: () => this.anvilA, set: v => { this.anvilA = v; } }, b = { get: () => this.anvilB, set: v => { this.anvilB = v; } };
       const out = { output: true, big: true, get: () => this.anvilResult() && this.anvilResult().stack, take: () => this.anvilTake() };
-      h += `<div class="title">Ремонт и переименование</div><input class="anvilName" id="anvilName" maxlength="30" placeholder="Новое имя предмета">
+      h += `<div class="title">Sửa và đổi tên</div><input class="anvilName" id="anvilName" maxlength="30" placeholder="Tên mới của vật phẩm">
         <div class="row">${this.slotTag(a)}<span style="margin:0 8px;font-size:22px">+</span>${this.slotTag(b)}<div class="arrow"></div>${this.slotTag(out)}</div><div class="cost" id="anvilCost"></div>`;
       h += invHTML();
     }
-    h += `<div class="invHint">ЛКМ — взять/положить, ПКМ — половина/по одному, Shift+ЛКМ — быстро переместить, 1–9 над слотом — в хотбар, клик вне окна — выбросить</div>`;
+    h += `<div class="invHint">Chuột trái — lấy/đặt, chuột phải — nửa/từng cái, Shift+bấm — chuyển nhanh, 1–9 trên ô — vào thanh đồ, bấm ngoài cửa sổ — vứt</div>`;
     panel.innerHTML = h;
     panel.querySelectorAll('.slot').forEach(el => {
       const i = Number(el.dataset.slot); this.slotEls[i].el = el;
@@ -4006,10 +4007,10 @@ class UI {
     const cur = this.game.player.inventory.cursor;
     $('cursorStack').innerHTML = cur ? this.slotHTML(cur) : '';
     const pv = $('pvStats');
-    if (pv) { const p = this.game.player; pv.innerHTML = `<b>${escapeHtml(this.game.meta.name)}</b><div class="stat">❤ ${Math.ceil(p.health)}/20</div><div class="stat">🍗 ${p.food}/20</div><div class="stat">Насыщение ${p.sat.toFixed(1)}</div><div class="stat">🛡 Броня ${p.inventory.armorPoints()}</div><div class="stat">Уровень ${p.level}</div>`; }
+    if (pv) { const p = this.game.player; pv.innerHTML = `<b>${escapeHtml(this.game.meta.name)}</b><div class="stat">❤ ${Math.ceil(p.health)}/20</div><div class="stat">🍗 ${p.food}/20</div><div class="stat">Độ no ${p.sat.toFixed(1)}</div><div class="stat">🛡 Giáp ${p.inventory.armorPoints()}</div><div class="stat">Cấp ${p.level}</div>`; }
     if (this.container.type === 'enchant') this.renderEnchant();
     if (this.container.type === 'anvil') { const r = this.anvilResult(); const el = $('anvilCost'); const lv = this.game.player.level;
-      el.textContent = r ? `Стоимость: ${r.cost} ур.` : ''; el.classList.toggle('bad', !!r && r.cost > lv && !this.game.player.creative); }
+      el.textContent = r ? `Giá: ${r.cost} cấp` : ''; el.classList.toggle('bad', !!r && r.cost > lv && !this.game.player.creative); }
     this.updateTooltip();
     this.dirtyHud = true;
   }
@@ -4101,23 +4102,23 @@ class UI {
   renderEnchant() {
     const el = $('encOpts'); if (!el) return;
     const s = this.encItem; const p = this.game.player;
-    if (!s) { el.innerHTML = '<div style="width:230px;color:#555;font-size:13px">Положите инструмент, оружие или броню</div>'; return; }
+    if (!s) { el.innerHTML = '<div style="width:230px;color:#555;font-size:13px">Đặt công cụ, vũ khí hoặc giáp vào</div>'; return; }
     const types = this.enchantable(s);
-    if (!types) { this.encOpts = null; el.innerHTML = '<div style="width:230px;color:#555;font-size:13px">Этот предмет нельзя зачаровать</div>'; return; }
+    if (!types) { this.encOpts = null; el.innerHTML = '<div style="width:230px;color:#555;font-size:13px">Vật này không phù phép được</div>'; return; }
     if (!this.encOpts) {
       this.encOpts = [1, 2, 3].map(lv => ({ type: types[rnd(types.length)], lv, cost: lv, req: [3, 8, 15][lv - 1] }));
     }
     el.innerHTML = '';
     this.encOpts.forEach(o => {
       const b = document.createElement('button'); b.className = 'encOpt';
-      b.innerHTML = `<span>${Items.enchNames[o.type]} ${Items.romans[o.lv]} · ${o.cost} ур.</span><span class="lv">${o.req}</span>`;
+      b.innerHTML = `<span>${Items.enchNames[o.type]} ${Items.romans[o.lv]} · ${o.cost} cấp</span><span class="lv">${o.req}</span>`;
       b.disabled = !p.creative && p.level < o.req;
       b.onclick = () => {
         if (!this.encItem || (!p.creative && p.level < o.req)) return;
         this.encItem.ench = { [o.type]: o.lv };
         if (Math.random() < 0.35 && o.type !== 'unbreaking' && this.enchantable(Object.assign({}, this.encItem, { ench: null })).includes('unbreaking')) this.encItem.ench.unbreaking = Math.max(1, o.lv - 1);
         if (!p.creative) p.spendLevels(o.cost);
-        this.game.ui.message(`Предмет зачарован: ${Items.enchNames[o.type]} ${Items.romans[o.lv]}`);
+        this.game.ui.message(`Đã phù phép: ${Items.enchNames[o.type]} ${Items.romans[o.lv]}`);
         this.encOpts = null; this.refreshSlots();
       };
       el.appendChild(b);
@@ -4146,7 +4147,7 @@ class UI {
   anvilTake() {
     const r = this.anvilResult(); const p = this.game.player, inv = p.inventory;
     if (!r || inv.cursor) return;
-    if (!p.creative && p.level < r.cost) { this.message('Недостаточно уровней опыта'); return; }
+    if (!p.creative && p.level < r.cost) { this.message('Không đủ cấp kinh nghiệm'); return; }
     inv.cursor = r.stack; this.anvilA = null;
     if (r.useB) { this.anvilB.count -= r.useB; if (this.anvilB.count <= 0 || ITEMS[this.anvilB.id].durability) this.anvilB = null; }
     if (!p.creative) p.spendLevels(r.cost);
@@ -4191,7 +4192,7 @@ const SaveSystem = {
       return true;
     } catch (e) {
       console.error(e);
-      game.ui.message('Ошибка сохранения: недостаточно места в localStorage');
+      game.ui.message('Lỗi lưu: không đủ chỗ trong localStorage');
       return false;
     }
   },
@@ -4259,7 +4260,7 @@ class Game {
   }
   loadWorld(id) {
     const d = SaveSystem.load(id);
-    if (!d) { alert('Не удалось загрузить мир'); return; }
+    if (!d) { alert('Không tải được thế giới'); return; }
     this.rules = d.rules || { keepInventory: false, mobGriefing: true };
     this.startWorld(d.meta, d);
   }
@@ -4317,8 +4318,8 @@ class Game {
     $('hud').classList.remove('hidden');
     this.ui.updatePauseButtons();
     this.ui.dirtyHud = true; this.ui.lastSel = -1;
-    this.ui.message(`Мир «${meta.name}» (seed: ${meta.seed}). Режим: ${this.mode === 'creative' ? 'творческий' : 'выживание'}.`);
-    if (!data && this.mode === 'survival') this.ui.message('Совет: добудьте дерево рукой (ЛКМ), сделайте доски и верстак (E).');
+    this.ui.message(`Thế giới «${meta.name}» (seed: ${meta.seed}). Chế độ: ${this.mode === 'creative' ? 'sáng tạo' : 'sinh tồn'}.`);
+    if (!data && this.mode === 'survival') this.ui.message('Mẹo: lấy gỗ bằng tay (chuột trái), làm ván và bàn chế tạo (E).');
     this.input.lock();
     this.save();
   }
@@ -4355,7 +4356,7 @@ class Game {
     }
     if (st) { this.mobs.load(st.mobs); for (const it of st.items || []) this.entities.drop(it.s, it.p[0], it.p[1], it.p[2], new THREE.Vector3(), 0); }
     this.portalCd = 4; this.portalTimer = 0;
-    const lbl = $('dimLabel'); lbl.textContent = dim === 'sift' ? 'THE SIFT' : 'ВЕРХНИЙ МИР';
+    const lbl = $('dimLabel'); lbl.textContent = dim === 'sift' ? 'THE SIFT' : 'THẾ GIỚI TRÊN';
     lbl.classList.remove('hidden'); lbl.style.opacity = 1;
     clearTimeout(this.lblTimer); this.lblTimer = setTimeout(() => { lbl.style.opacity = 0; this.lblTimer = setTimeout(() => lbl.classList.add('hidden'), 1500); }, 2500);
     this.ui.dirtyHud = true;
@@ -4387,7 +4388,7 @@ class Game {
           this.ensureChunks(x, z, 1);
           Structures.buildPortal(w, x, y, z, true);
           this.portalLink.sift = { x: x + 1, y, z: z + 2.5, fx: x, fy: y, fz: z };
-          this.ui.message('Вы попали в Сифт! Портал домой — прямо перед вами.');
+          this.ui.message('Bạn đã vào cõi Sift! Cổng về nhà ở ngay trước mặt.');
         }
         const l = this.portalLink.sift; return { x: l.x, y: l.y, z: l.z };
       });
@@ -4417,13 +4418,13 @@ class Game {
     if (!this.boss) {
       if (!p.dead && !p.creative && d < lair.R - 1 && Math.abs(p.pos.y - lair.y - 1) < 6 && w.isLoaded(lair.x, lair.z)) {
         this.boss = new Boss(this, lair);
-        this.ui.message('Земля дрожит… Пробудился Большой Каштан! Сломайте ему ноги, руки и голову.');
+        this.ui.message('Mặt đất rung chuyển… Đại Hạt Dẻ đã thức giấc! Hãy phá chân, tay và đầu nó.');
         this.ui.dirtyBoss = true;
         $('bossBar').classList.remove('hidden');
       }
       return;
     }
-    if (p.dead || d > lair.R + 40) { this.removeBoss(); if (!p.dead) this.ui.message('Большой Каштан затаился и ждёт вас на арене…'); return; }
+    if (p.dead || d > lair.R + 40) { this.removeBoss(); if (!p.dead) this.ui.message('Đại Hạt Dẻ đang nấp chờ bạn ở đấu trường…'); return; }
     this.boss.update(dt);
     if (this.boss.dead) this.bossVictory();
   }
@@ -4488,16 +4489,16 @@ class Game {
     el.classList.remove('hidden');
     let tgt = null, label;
     const lair = w.dim === 'sift' && !this.portalLink.bossDefeated && Structures.lairInfo(w);
-    if (lair && !p.sneaking) { tgt = { x: lair.x + 0.5, y: lair.y + 1, z: lair.z + 0.5 }; label = 'Логово Большого Каштана (Shift — домой)'; }
-    else if (w.dim === 'sift') { tgt = this.portalLink.sift; label = 'Портал домой'; }
-    else { tgt = Structures.nearestPortal(w, p.pos.x, p.pos.z); label = 'Портал Сифта'; }
-    if (!tgt) { $('amuletText').textContent = 'Амулет молчит…'; return; }
+    if (lair && !p.sneaking) { tgt = { x: lair.x + 0.5, y: lair.y + 1, z: lair.z + 0.5 }; label = 'Hang Đại Hạt Dẻ (Shift — về nhà)'; }
+    else if (w.dim === 'sift') { tgt = this.portalLink.sift; label = 'Cổng về nhà'; }
+    else { tgt = Structures.nearestPortal(w, p.pos.x, p.pos.z); label = 'Cổng Sift'; }
+    if (!tgt) { $('amuletText').textContent = 'Bùa im lặng…'; return; }
     const dx = tgt.x - p.pos.x, dz = tgt.z - p.pos.z, dy = tgt.y - p.pos.y, dist = Math.hypot(dx, dz);
     const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw);
     const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz);
     $('amuletArrow').style.transform = `rotate(${ang}rad)`;
-    const lv = dy < -2 ? `глубже на ${Math.round(-dy)}` : dy > 2 ? `выше на ${Math.round(dy)}` : 'на вашем уровне';
-    $('amuletText').textContent = dist < 3 && Math.abs(dy) < 3 ? `${label}: вы на месте!` : `${label}: ${Math.round(dist)} м, ${lv}`;
+    const lv = dy < -2 ? `sâu hơn ${Math.round(-dy)}` : dy > 2 ? `cao hơn ${Math.round(dy)}` : 'ngang tầm bạn';
+    $('amuletText').textContent = dist < 3 && Math.abs(dy) < 3 ? `${label}: bạn đã đến nơi!` : `${label}: ${Math.round(dist)} m, ${lv}`;
     this.amuletFx += dt;
     if (this.amuletFx > 0.1) {
       this.amuletFx = 0;
@@ -4519,14 +4520,14 @@ class Game {
   save(manual) {
     if (!this.world) return;
     const ok = SaveSystem.save(this);
-    if (manual && ok) this.ui.message('Мир сохранён');
+    if (manual && ok) this.ui.message('Đã lưu thế giới');
   }
   pause() { this.state = 'playing'; this.ui.updatePauseButtons(); this.ui.show('pauseMenu'); this.save(); }
   resume() { this.ui.hideAll(); this.input.lock(); }
   quitToMenu() { this.save(); this.disposeWorld(); this.state = 'menu'; this.input.unlock(); this.ui.showMainMenu(); }
   setMode(m) {
     this.mode = m; if (m === 'survival') this.player.flying = false;
-    this.ui.dirtyHud = true; this.ui.message('Режим игры: ' + (m === 'creative' ? 'творческий' : 'выживание'));
+    this.ui.dirtyHud = true; this.ui.message('Chế độ chơi: ' + (m === 'creative' ? 'sáng tạo' : 'sinh tồn'));
   }
   get paused() { return this.ui.screen === 'pauseMenu' || this.ui.screen === 'settingsMenu'; }
 
@@ -4648,16 +4649,16 @@ class Game {
   }
   updateDebug() {
     const p = this.player, w = this.world, t = Math.floor(this.ticks % 24000);
-    const dirs = ['север (-Z)', 'запад (-X)', 'юг (+Z)', 'восток (+X)'];
+    const dirs = ['bắc (-Z)', 'tây (-X)', 'nam (+Z)', 'đông (+X)'];
     const yawN = ((p.yaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     const facing = dirs[Math.round(yawN / (Math.PI / 2)) % 4];
     let meshed = 0; for (const c of w.chunks.values()) if (c.meshed) meshed++;
     const tgt = this.target ? `${this.target.x} ${this.target.y} ${this.target.z} (${BLOCKS[this.target.id].name})` : '—';
     $('debug').innerHTML = [`BlockCraft (${this.fps} FPS)`, `XYZ: ${p.pos.x.toFixed(2)} / ${p.pos.y.toFixed(2)} / ${p.pos.z.toFixed(2)}`,
-      `Чанк: ${Math.floor(p.pos.x / 16)} ${Math.floor(p.pos.z / 16)}  Загружено: ${w.chunks.size}, отрисовано: ${meshed}`, `Направление: ${facing}`,
-      `Время: ${t} (день ${Math.floor(this.ticks / 24000) + 1}), свет неба: ${this.renderer.daylight.toFixed(2)}`,
-      `Мобы: ${this.mobs.list.length}, предметы: ${this.entities.items.length}`, `Цель: ${tgt}`, `Seed: ${w.seed}, измерение: ${w.dim === 'sift' ? 'The Sift' : 'Верхний мир'}`,
-      `Голод: ${p.food}, насыщение: ${p.sat.toFixed(1)}, истощение: ${p.exh.toFixed(2)}`].map(l => `<span>${escapeHtml(l)}</span>`).join('\n');
+      `Chunk: ${Math.floor(p.pos.x / 16)} ${Math.floor(p.pos.z / 16)}  Đã tải: ${w.chunks.size}, đã vẽ: ${meshed}`, `Hướng: ${facing}`,
+      `Thời gian: ${t} (ngày ${Math.floor(this.ticks / 24000) + 1}), ánh sáng trời: ${this.renderer.daylight.toFixed(2)}`,
+      `Quái: ${this.mobs.list.length}, vật phẩm: ${this.entities.items.length}`, `Mục tiêu: ${tgt}`, `Seed: ${w.seed}, chiều không gian: ${w.dim === 'sift' ? 'The Sift' : 'Thế giới trên'}`,
+      `Độ đói: ${p.food}, độ no: ${p.sat.toFixed(1)}, mệt mỏi: ${p.exh.toFixed(2)}`].map(l => `<span>${escapeHtml(l)}</span>`).join('\n');
   }
 
   // ---------- interaction ----------
@@ -4708,7 +4709,7 @@ class Game {
       if (Math.random() < dt * 8) r.spawnParticles(eye.x + dir.x * 0.5, eye.y - 0.2, eye.z + dir.z * 0.5, hd.drink ? [0.95, 0.55, 0.9] : [0.8, 0.6, 0.4], 1, 0.1, 1, 0.4);
       if (this.eatTimer >= (hd.drink ? 1.2 : 1.6)) {
         if (hd.food) p.eat(hd.food); if (hd.heal) p.heal(hd.heal);
-        if (hd.effect) { for (const k in hd.effect) p.effects[k] = Math.max(p.effects[k] || 0, hd.effect[k]); this.ui.message('Вы чувствуете лёгкость: плавное падение на ' + hd.effect.slowFall + ' с'); }
+        if (hd.effect) { for (const k in hd.effect) p.effects[k] = Math.max(p.effects[k] || 0, hd.effect[k]); this.ui.message('Bạn thấy nhẹ bẫng: rơi chậm trong ' + hd.effect.slowFall + ' giây'); }
         if (!p.creative) inv.consumeSelected(1);
         this.eatTimer = 0; this.eating = false;
       }
@@ -4728,7 +4729,7 @@ class Game {
         if (!p.creative) { this.takeItem(ITEM.ARROW, 1); inv.damageHeld(1); }
         r.swing = 0.6; return;
       }
-      if (m.rightPressed && !hasArrow) this.ui.message('Нет стрел! Стрела: кремень + палка + перо');
+      if (m.rightPressed && !hasArrow) this.ui.message('Hết tên! Mũi tên: đá lửa + que + lông vũ');
       if (!this.target || !BLOCKS[this.target.id].interact) return;
     } else this.bowCharge = 0;
     // ---- right button ----
@@ -4775,8 +4776,8 @@ class Game {
       const cells = Structures.tryActivatePortal(w, t.x, t.y, t.z);
       if (cells) {
         for (const c of cells) r.spawnParticles(c[0] + 0.5, c[1] + 0.5, c[2] + 0.5, [0.5, 1, 0.95], 6, 1, 2, 1, -1);
-        this.ui.message('Амулет вспыхнул — портал в Сифт открыт! Войдите в него.');
-      } else this.ui.message('Каркас портала не замкнут или проём занят');
+        this.ui.message('Bùa lóe sáng — cổng Sift đã mở! Hãy bước vào.');
+      } else this.ui.message('Khung cổng chưa kín hoặc ô giữa bị chặn');
       return;
     }
     if (td.interact && !p.sneaking) { if (m.rightPressed) this.useBlock(t); return; }
@@ -4912,14 +4913,14 @@ class Game {
     const p = this.player;
     p.spawn = { x: t.x, y: t.y, z: t.z };
     const day = this.ticks % 24000;
-    if (day < NIGHT_START || day > NIGHT_END) { this.ui.message('Точка возрождения установлена. Спать можно только ночью.'); return; }
-    if (this.mobs.list.some(m => m.def.hostile && !m.dead && m.pos.distanceTo(new THREE.Vector3(t.x, t.y, t.z)) < 8)) { this.ui.message('Вы не можете отдохнуть: поблизости монстры'); return; }
+    if (day < NIGHT_START || day > NIGHT_END) { this.ui.message('Đã đặt điểm hồi sinh. Chỉ ngủ được vào ban đêm.'); return; }
+    if (this.mobs.list.some(m => m.def.hostile && !m.dead && m.pos.distanceTo(new THREE.Vector3(t.x, t.y, t.z)) < 8)) { this.ui.message('Không thể nghỉ: có quái ở gần'); return; }
     this.sleeping = true;
     p.pos.set(t.x + 0.5, t.y + 0.5625, t.z + 0.5); p.vel.set(0, 0, 0);
     $('sleepOverlay').style.opacity = 1;
     setTimeout(() => {
       this.ticks += 24000 - (this.ticks % 24000);
-      this.ui.message('Доброе утро! Точка возрождения установлена.');
+      this.ui.message('Chào buổi sáng! Đã đặt điểm hồi sinh.');
       $('sleepOverlay').style.opacity = 0;
       setTimeout(() => { this.sleeping = false; }, 600);
       this.save();
@@ -4990,15 +4991,15 @@ class Game {
     const p = this.player;
     if (p.dead) return;
     p.dead = true; this.mining = null; this.eating = false;
-    const names = { zombie: 'зомби', skeleton: 'скелетом', spider: 'пауком', creeper: 'крипером' };
-    let msg = 'Игрок погиб';
-    if (src.type === 'fall') msg = 'Игрок разбился, упав с высоты';
-    else if (src.type === 'starve') msg = 'Игрок умер от голода';
-    else if (src.type === 'drown') msg = 'Игрок утонул';
-    else if (src.type === 'explosion') msg = 'Игрока взорвал крипер';
-    else if (src.type === 'arrow') msg = 'Игрока застрелил скелет';
-    else if (src.type === 'mob' && src.attacker) msg = 'Игрок убит: ' + (src.attacker.type === 'zombie' ? 'зомби' : names[src.attacker.type] || src.attacker.def.name);
-    else if (src.type === 'void') msg = 'Игрок выпал из мира';
+    const names = { zombie: 'xác sống', skeleton: 'bộ xương', spider: 'nhện', creeper: 'creeper' };
+    let msg = 'Người chơi đã chết';
+    if (src.type === 'fall') msg = 'Người chơi rơi từ trên cao';
+    else if (src.type === 'starve') msg = 'Người chơi chết đói';
+    else if (src.type === 'drown') msg = 'Người chơi chết đuối';
+    else if (src.type === 'explosion') msg = 'Người chơi bị creeper nổ chết';
+    else if (src.type === 'arrow') msg = 'Người chơi bị bộ xương bắn chết';
+    else if (src.type === 'mob' && src.attacker) msg = 'Người chơi bị giết: ' + (src.attacker.type === 'zombie' ? 'xác sống' : names[src.attacker.type] || src.attacker.def.name);
+    else if (src.type === 'void') msg = 'Người chơi rơi khỏi thế giới';
     this.ui.message(msg);
     if (!this.rules.keepInventory) {
       const inv = p.inventory;
@@ -5020,7 +5021,7 @@ class Game {
       const ensure = (x, z) => { for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (!w.chunks.has(ckey((x >> 4) + dx, (z >> 4) + dz))) w.generateChunk((x >> 4) + dx, (z >> 4) + dz); };
       ensure(p.spawn.x, p.spawn.z);
       if (w.getBlock(p.spawn.x, p.spawn.y, p.spawn.z) === B.BED) sp = { x: p.spawn.x, y: p.spawn.y + 1, z: p.spawn.z };
-      else { this.ui.message('Ваша кровать отсутствует — возрождение в начальной точке мира'); p.spawn = null; }
+      else { this.ui.message('Không thấy giường — hồi sinh tại điểm đầu thế giới'); p.spawn = null; }
     }
     for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (!w.chunks.has(ckey((sp.x >> 4) + dx, (sp.z >> 4) + dz))) w.generateChunk((sp.x >> 4) + dx, (sp.z >> 4) + dz);
     p.pos.set(sp.x + 0.5, sp.y, sp.z + 0.5); p.vel.set(0, 0, 0);
@@ -5035,7 +5036,7 @@ class Game {
 }
 
 window.addEventListener('load', () => {
-  if (!window.THREE) { document.body.innerHTML = '<div style="color:#fff;padding:40px;font-family:sans-serif">Не удалось загрузить Three.js. Проверьте наличие файла lib/three.min.js или подключение к интернету.</div>'; return; }
+  if (!window.THREE) { document.body.innerHTML = '<div style="color:#fff;padding:40px;font-family:sans-serif">Không tải được Three.js. Kiểm tra file lib/three.min.js hoặc kết nối mạng.</div>'; return; }
   window.game = new Game();
 });
 
@@ -5051,7 +5052,7 @@ video.style.cssText='position:fixed;width:2px;height:2px;opacity:0';document.bod
 input.lock=()=>{input.locked=true};input.unlock=()=>{};
 
 const btn=(text,css)=>{const b=document.createElement('button');b.textContent=text;b.style.cssText='position:fixed;z-index:999;border:0;border-radius:10px;padding:10px 18px;font-size:16px;'+css;document.body.appendChild(b);return b};
-const go=btn('Vào VR','right:12px;bottom:12px;background:#ffd84d'),menu=btn('☰','right:12px;top:12px;background:#fffc');
+const go=btn('🥽 Vào VR','left:50%;transform:translateX(-50%);top:10px;background:#ffd84d;font-weight:bold;font-size:20px'),menu=btn('☰','right:12px;top:12px;background:#fffc');
 menu.onclick=()=>{if(g.state==='playing')g.pause()};
 
 // bảng túi đồ / ngăn đồ vẽ trong kính
@@ -5202,6 +5203,8 @@ go.onclick=async()=>{
     input.lock();
   }catch(err){alert('Lỗi VR: '+err.message);go.textContent='Vào VR'}
 };
+
+const fit=()=>setTimeout(()=>R.resize(),400);addEventListener('orientationchange',fit);window.visualViewport?.addEventListener('resize',fit);fit();
 
 </script>
 </body>
