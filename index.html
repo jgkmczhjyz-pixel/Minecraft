@@ -5045,7 +5045,7 @@ window.addEventListener('load', () => {
 // ===== Lớp VR cho VR Box: hai mắt, cảm biến xoay, tay qua camera, tay cầm kiểu chuột =====
 import {FilesetResolver,HandLandmarker} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
 const g=window.game,T=window.THREE,input=g.input,R=g.renderer,gl=R.renderer;
-let on=false,orient,land,last=-1,gear=0,jumpUntil=0,crawlUntil=0,bag=false,hotUntil=0,cursor=0,dirty=0;
+let busy=false,before=0,on=false,orient,land,last=-1,gear=0,jumpUntil=0,bag=false,hotUntil=0,cursor=0,dirty=0;
 const video=Object.assign(document.createElement('video'),{muted:true,playsInline:true});
 video.style.cssText='position:fixed;width:2px;height:2px;opacity:0';document.body.appendChild(video);
 // iPhone không có khoá chuột: coi như luôn khoá
@@ -5081,6 +5081,8 @@ function draw(now){
 
 // hai mắt
 R.render=function(){
+  if(busy)return;
+  if(on)R.handGroup.visible=false;
   if(!on){gl.setScissorTest(false);gl.setViewport(0,0,innerWidth,innerHeight);gl.clear();gl.render(R.scene,R.camera);gl.clearDepth();gl.render(R.handScene,R.handCam);return}
   const w=innerWidth,sep=Math.min(380,w/2),box=Math.min(sep,w-sep)*.95,h=Math.min(box,innerHeight),cam=R.camera,base=cam.position.clone();
   gl.setScissorTest(false);gl.clear();gl.setScissorTest(true);
@@ -5095,7 +5097,48 @@ R.render=function(){
 };
 
 // ----- cử chỉ: 0 = tay trái, 1 = tay phải -----
-const hands=[0,1].map(()=>({seen:0,pinch:false,fist:false,pinky:false,since:0,pinkyDone:false,tx:0,ty:0,y:0}));
+const hands=[0,1].map(()=>({seen:0,pinch:false,fist:false,pinky:false,since:0,pinkyDone:false,tx:0,ty:0,side:0,rel:null,ext:[1,1,1,1],anchor:null}));
+// hai tay khối vuông đi theo tay thật
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),skin=new T.MeshBasicMaterial({color:0xd9a27c}),skin2=new T.MeshBasicMaterial({color:0xb9825f}),sleeve=new T.MeshBasicMaterial({color:0x2a9d9d});
+const box=(w,h,d,m)=>new T.Mesh(new T.BoxGeometry(w,h,d),m);
+hands.forEach((H,i)=>{
+  H.side=i?1:-1;H.arm=box(.13,.13,1,sleeve);H.hand=new T.Group();H.hand.add(box(.17,.07,.16,skin));
+  H.fingers=[0,1,2,3].map(f=>{const k=new T.Group();k.position.set((f-1.5)*.043*-H.side,0,-.08);const m=box(.038,.05,.12,skin);m.position.z=-.06;k.add(m);H.hand.add(k);return k});
+  const thumb=box(.045,.05,.11,skin2);thumb.position.set(-H.side*.11,0,-.03);thumb.rotation.y=H.side*.6;H.hand.add(thumb);
+  R.scene.add(H.arm,H.hand);
+});
+const item=new T.Mesh(new T.PlaneGeometry(.28,.28),new T.MeshBasicMaterial({transparent:true,side:T.DoubleSide}));
+item.position.set(0,.1,-.14);hands[1].hand.add(item);let itemId=null;
+const solidAt=p=>{const id=g.world.getBlock(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z));return BLOCKS[id]&&BLOCKS[id].solid};
+function arms(dt,now,play){
+  const p=g.player,yaw=new T.Quaternion().setFromAxisAngle(V(0,1,0),p.yaw),head=V(p.pos.x,p.pos.y+p.eye,p.pos.z),push=V();let n=0;
+  for(const H of hands){
+    const live=now-H.seen<.3&&H.rel;
+    const at=(live?H.rel:V(H.side*.35,-.55,-.55)).clone().applyQuaternion(yaw).add(head);
+    // chống tay vào khối rồi kéo về sau: thân đi tới
+    if(play&&live&&!bag&&!H.pinch&&solidAt(at)){
+      if(!H.anchor)H.anchor=at.clone();else{push.add(H.anchor.clone().sub(at));n++}
+    }else H.anchor=null;
+    const show=H.anchor||at;
+    const from=V(H.side*.3,-.45,.05).applyQuaternion(yaw).add(head),d=show.clone().sub(from);
+    H.hand.position.copy(show);H.hand.lookAt(show.clone().sub(d));
+    H.arm.position.copy(from).addScaledVector(d,.5);H.arm.scale.z=Math.max(d.length()-.08,.01);H.arm.lookAt(show);
+    H.fingers.forEach((k,f)=>k.rotation.x=live&&!H.ext[f]?-1.6:0);
+    H.hand.visible=H.arm.visible=on&&g.state==='playing'&&!p.dead;
+  }
+  if(n){
+    push.divideScalar(n);
+    const keep=p.vel.clone(),up=push.y;
+    p.vel.set(push.x/dt,0,push.z/dt).clampLength(0,7);Physics.move(g.world,p,dt,{step:.6});p.vel.copy(keep);
+    if(up>.04&&p.onGround)p.vel.y=Math.min(up/dt*2,9);
+    hands.forEach(H=>{if(H.anchor&&H.anchor.distanceTo(V(p.pos.x,p.pos.y+p.eye,p.pos.z))>2.3)H.anchor=null});
+  }
+  const held=p.inventory.held,id=held?held.id:null;
+  if(id!==itemId){
+    itemId=id;item.visible=id!==null;
+    if(id!==null){const t=new T.TextureLoader().load(Items.iconURL(id));t.magFilter=T.NearestFilter;item.material.map=t;item.material.needsUpdate=true}
+  }
+}
 function release(H,i){if(H.pinch){H.pinch=false;input.mouse[i?'left':'right']=false}H.fist=H.pinky=false}
 function track(now){
   if(video.currentTime===last)return;last=video.currentTime;
@@ -5109,9 +5152,11 @@ function track(now){
     const fist=!pinky&&d(8,0)<d(5,0)*1.15&&!ext(12,10)&&!ext(16,14)&&!ext(20,18);
     const pinch=d(4,8)<size*(H.pinch?.5:.33)&&d(8,0)>d(5,0)*1.25;
     const fresh=now-H.seen>.3;H.seen=now;
-    // bò: kéo bàn tay mở từ trên xuống
-    if(!fresh&&!bag&&!fist&&!pinch&&p[9].y>.5&&p[9].y-H.y>.025)crawlUntil=now+.35;
-    H.y=p[9].y;
+    const w=video.videoWidth,h=video.videoHeight,px2=Math.hypot((p[0].x-p[9].x)*w,(p[0].y-p[9].y)*h);
+    const depth=T.MathUtils.clamp(.5*Math.max(w,h)/Math.tan(.58)*.085/px2,.2,.7);
+    const goal=V((p[9].x-.5)*1.8,-(p[9].y-.5)*2.6-.55,-T.MathUtils.clamp(depth*2-.1,.3,1.2)).applyQuaternion(R.camera.quaternion).applyAxisAngle(V(0,1,0),-g.player.yaw);
+    if(fresh||!H.rel){H.rel=goal;H.anchor=null}else H.rel.lerp(goal,.5);
+    H.ext=fist?[0,0,0,0]:[ext(8,6),ext(12,10),ext(16,14),ext(20,18)];
     // ngón út: mở/đóng túi đồ (giữ 0,25 giây)
     if(pinky){if(!H.pinky){H.since=now;H.pinkyDone=false}else if(!H.pinkyDone&&now-H.since>.25){H.pinkyDone=true;bag=!bag;cursor=g.player.inventory.selected}}
     H.pinky=pinky;
@@ -5153,10 +5198,12 @@ g.frame=function(t){
       e.setFromQuaternion(q,'YXZ');g.player.yaw=e.y;g.player.pitch=e.x;
     }
     track(now);
-    const move=!bag&&(gear>0||now<crawlUntil);
+    const move=!bag&&gear>0;
     input.keys.KeyW=move;input.keys.ControlLeft=gear===2;input.keys.Space=now<jumpUntil;
   }
-  frame(t);
+  busy=on;frame(t);busy=false;
+  if(g.world&&g.player)arms(Math.min(Math.max((t-before)/1000,.001),.05),now,play);
+  before=t;
   if(on){
     // game đặt lại góc nghiêng theo yaw/pitch, ở đây thêm độ nghiêng đầu thật
     if(orient?.alpha!=null&&g.state==='playing'){R.camera.quaternion.copy(q)}
